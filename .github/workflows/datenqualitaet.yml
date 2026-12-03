@@ -3,9 +3,12 @@
 #
 # Prüft alle Datensätze der Stadt bei bydata nach festen Regeln
 # (`src/lib/opendata/quality.ts`), ohne Secrets und ohne Modellkosten.
-# Ändern sich die Befunde, landet der neue Bericht als PR nach `dev` — die
-# Seite `/daten` zeigt ihn erst nach dem Merge. Neue Befunde kommen zusätzlich
-# als Kommentar in ein Sammel-Issue mit dem Label `datenqualitaet`.
+# Ändern sich die Befunde, landet der neue Bericht als PR nach `dev` und wird
+# sofort gemergt. Danach geht derselbe Bericht (nur die Berichtsdateien, nichts
+# anderes aus `dev`) als zweiter PR nach `staging` und wird ebenfalls gemergt.
+# Das ist die einzige Ausnahme von „staging nur auf Freigabe“. Nach `main`
+# kommt der Bericht wie bisher mit dem nächsten Release. Neue Befunde kommen
+# zusätzlich als Kommentar in ein Sammel-Issue mit dem Label `datenqualitaet`.
 #
 # Wichtig:
 # - `schedule` und `workflow_dispatch` greifen nur, wenn diese Datei auf dem
@@ -15,6 +18,11 @@
 #   requests" an sein. Sonst bleibt es beim Branch und einer Warnung.
 # - PRs mit dem `GITHUB_TOKEN` lösen keinen CI-Lauf aus. Der Bericht ändert
 #   nur JSON und Markdown; `verify` läuft spätestens beim nächsten Push auf dev.
+#   Für `dev` und `staging` gibt es keine Pflicht-Checks, deshalb geht der
+#   Merge ohne `--auto` direkt durch.
+# - Klappt das Anlegen oder Mergen nicht, bleibt der PR offen und die Seite
+#   zeigt weiter den alten Stand. Der Lauf schlägt dann nicht fehl, sondern
+#   meldet eine Warnung.
 name: Datenqualität
 
 on:
@@ -89,7 +97,7 @@ jobs:
           git push --force origin "$BRANCH"
 
           {
-            echo "Automatischer Bericht zur Datenqualität (#80). Nach der Durchsicht nach \`dev\` mergen; erst dann zeigt \`/daten\` den neuen Stand."
+            echo "Automatischer Bericht zur Datenqualität (#80). Wird automatisch nach \`dev\` und \`staging\` gemergt; \`/daten\` zeigt den neuen Stand nach dem Deployment."
             echo
             cat "$AENDERUNGEN_DATEI"
             if [ "$DCAT_GEAENDERT" = "true" ]; then
@@ -103,6 +111,33 @@ jobs:
           elif ! gh pr create --base dev --head "$BRANCH" \
               --title "Datenqualitäts-Bericht (#80)" --body-file "$RUNNER_TEMP/pr.md"; then
             echo "::warning::PR nicht angelegt. Actions darf in diesem Repo vermutlich keine PRs erstellen. Branch $BRANCH ist gepusht."
+            exit 0
+          fi
+
+          # Nach `dev` mergen, dann denselben Stand nach `staging`.
+          if ! gh pr merge "$BRANCH" --merge; then
+            echo "::warning::Bericht-PR nach dev nicht gemergt, er bleibt offen."
+            exit 0
+          fi
+
+          # Für `staging` ein eigener Branch auf Basis von `staging`, der nur die
+          # Berichtsdateien aus dem Bericht-Commit übernimmt. So kommt nichts
+          # anderes aus `dev` mit. Die Dateien sind identisch zu `dev`, ein
+          # späterer Merge `dev` → `staging` bleibt deshalb ohne Konflikt.
+          git fetch origin staging
+          git switch -C "$BRANCH-staging" origin/staging
+          git checkout "$BRANCH" -- reports/datenqualitaet.json reports/verlauf.json docs/datenqualitaet.md reports/dcat-ap.json
+          if git diff --cached --quiet; then
+            echo "staging hat den Bericht schon, nichts zu tun."
+            exit 0
+          fi
+          git commit -m "docs(daten): Datenqualitäts-Bericht vom $(date +%d.%m.%Y) nach staging (#80)"
+          git push --force origin "$BRANCH-staging"
+          if ! gh pr create --base staging --head "$BRANCH-staging" \
+              --title "Datenqualitäts-Bericht nach staging (#80)" \
+              --body "Derselbe Bericht wie im PR nach \`dev\`, automatisch nur mit den Berichtsdateien. Ausnahme von „staging nur auf Freigabe“ (#80)." \
+            || ! gh pr merge "$BRANCH-staging" --merge --delete-branch; then
+            echo "::warning::Bericht-PR nach staging nicht gemergt, Branch $BRANCH-staging bleibt bestehen."
           fi
 
       - name: Sammel-Issue finden oder anlegen
