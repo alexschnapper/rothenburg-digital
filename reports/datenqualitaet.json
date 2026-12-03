@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-09T13:27:30.153Z",
+  "generatedAt": "2026-11-30T16:20:14.110Z",
   "catalog": "rothenburg-import",
   "datasets": [
     {
@@ -77,18 +77,22 @@
       "id": "skg-venus-direktvermarkter-popup-rothenburg",
       "title": "Direktvermarkter Pop-Up Rothenburg",
       "pageUrl": "https://rothenburg.bydata.de/datasets/skg-venus-direktvermarkter-popup-rothenburg?locale=de",
-      "modified": "2026-09-11",
+      "modified": "2026-11-26",
       "periodicity": "weekly",
-      "license": "CC0",
-      "items": 11,
+      "license": "CC BY-SA 4.0",
+      "items": 12,
       "status": "gelb",
       "findings": [
         {
-          "rule": "veraltet",
+          "rule": "lizenz-eintrag",
           "severity": "warnung",
-          "message": "Als „wöchentlich\" aktualisiert angegeben, zuletzt geändert am 11.09.2026. Entweder fehlt eine Aktualisierung, oder die Angabe zur Häufigkeit passt nicht.",
-          "count": 0,
-          "examples": []
+          "message": "Einträge nennen eine andere Lizenz als der Datensatz (CC BY-SA 4.0).",
+          "count": 11,
+          "examples": [
+            "Claudia Hädicke Künstlerin",
+            "Corina Strauß DIY-Workshops",
+            "Soul light by Claudia"
+          ]
         }
       ],
       "usage": {
@@ -144,10 +148,10 @@
       "id": "skg-venus-einkaufsmoeglichkeiten",
       "title": "Einkaufsmöglichkeiten",
       "pageUrl": "https://rothenburg.bydata.de/datasets/skg-venus-einkaufsmoeglichkeiten?locale=de",
-      "modified": "2026-11-03",
+      "modified": "2026-11-26",
       "periodicity": "weekly",
       "license": "CC BY-SA 4.0",
-      "items": 54,
+      "items": 56,
       "status": "gelb",
       "findings": [
         {
@@ -156,9 +160,9 @@
           "message": "Einträge an verschiedenen Straßen liegen auf exakt demselben Kartenpunkt, mindestens einer davon also an der falschen Stelle.",
           "count": 4,
           "examples": [
+            "Käthe Wohlfahrt Weihnachtsdorf",
             "Käthes Spielzeugladen",
-            "Christkindlmarkt",
-            "Käthe Wohlfahrt Weihnachtsdorf"
+            "Christkindlmarkt"
           ]
         },
         {
@@ -194,10 +198,9 @@
           "rule": "lizenz-eintrag-fehlt",
           "severity": "hinweis",
           "message": "Einträge ohne eigene Lizenzangabe.",
-          "count": 4,
+          "count": 2,
           "examples": [
             "REWE Dominik Stahl",
-            "Teddyland",
             "Möbel Kölblin GmbH"
           ]
         },
@@ -205,7 +208,7 @@
           "rule": "lizenz-eintrag",
           "severity": "warnung",
           "message": "Einträge nennen eine andere Lizenz als der Datensatz (CC BY-SA 4.0).",
-          "count": 49,
+          "count": 53,
           "examples": [
             "Claudia Hädicke Künstlerin",
             "Kleiner Weihnachtsladen",
@@ -229,10 +232,10 @@
       "id": "skg-venus-einzelhandel",
       "title": "Einzelhandel",
       "pageUrl": "https://rothenburg.bydata.de/datasets/skg-venus-einzelhandel?locale=de",
-      "modified": "2026-11-03",
+      "modified": "2026-11-26",
       "periodicity": "weekly",
       "license": "CC BY-SA 4.0",
-      "items": 54,
+      "items": 56,
       "status": "gelb",
       "findings": [
         {
@@ -241,9 +244,9 @@
           "message": "Einträge an verschiedenen Straßen liegen auf exakt demselben Kartenpunkt, mindestens einer davon also an der falschen Stelle.",
           "count": 4,
           "examples": [
+            "Käthe Wohlfahrt Weihnachtsdorf",
             "Käthes Spielzeugladen",
-            "Christkindlmarkt",
-            "Käthe Wohlfahrt Weihnachtsdorf"
+            "Christkindlmarkt"
           ]
         },
         {
@@ -279,10 +282,9 @@
           "rule": "lizenz-eintrag-fehlt",
           "severity": "hinweis",
           "message": "Einträge ohne eigene Lizenzangabe.",
-          "count": 4,
+          "count": 2,
           "examples": [
             "REWE Dominik Stahl",
-            "Teddyland",
             "Möbel Kölblin GmbH"
           ]
         },
@@ -290,7 +292,7 @@
           "rule": "lizenz-eintrag",
           "severity": "warnung",
           "message": "Einträge nennen eine andere Lizenz als der Datensatz (CC BY-SA 4.0).",
-          "count": 49,
+          "count": 53,
           "examples": [
             "Claudia Hädicke Künstlerin",
             "Kleiner Weihnachtsladen",
@@ -362,19 +364,12 @@
       "id": "skg-venus-handmade",
       "title": "Handmade",
       "pageUrl": "https://rothenburg.bydata.de/datasets/skg-venus-handmade?locale=de",
-      "modified": "2026-10-13",
+      "modified": "2026-11-26",
       "periodicity": "weekly",
       "license": "CC BY 4.0",
-      "items": 6,
+      "items": 7,
       "status": "gelb",
       "findings": [
-        {
-          "rule": "veraltet",
-          "severity": "warnung",
-          "message": "Als „wöchentlich\" aktualisiert angegeben, zuletzt geändert am 13.10.2026. Entweder fehlt eine Aktualisierung, oder die Angabe zur Häufigkeit passt nicht.",
-          "count": 0,
-          "examples": []
-        },
         {
           "rule": "oeffnungszeiten",
           "severity": "warnung",
@@ -388,10 +383,10 @@
           "rule": "lizenz-eintrag",
           "severity": "warnung",
           "message": "Einträge nennen eine andere Lizenz als der Datensatz (CC BY 4.0).",
-          "count": 5,
+          "count": 6,
           "examples": [
             "Wood Art",
-            "Pop up Rothenburg",
+            "Candy Castle - Bonbonmanufaktur",
             "Rothenburg Pictures"
           ]
         }
@@ -561,12 +556,19 @@
       "id": "skg-venus-restaurants",
       "title": "Restaurants",
       "pageUrl": "https://rothenburg.bydata.de/datasets/skg-venus-restaurants?locale=de",
-      "modified": "2026-11-03",
+      "modified": "2026-11-12",
       "periodicity": "weekly",
-      "license": "CC BY 4.0",
+      "license": "CC0",
       "items": 28,
       "status": "gelb",
       "findings": [
+        {
+          "rule": "veraltet",
+          "severity": "warnung",
+          "message": "Als „wöchentlich\" aktualisiert angegeben, zuletzt geändert am 12.11.2026. Entweder fehlt eine Aktualisierung, oder die Angabe zur Häufigkeit passt nicht.",
+          "count": 0,
+          "examples": []
+        },
         {
           "rule": "adresse",
           "severity": "hinweis",
@@ -607,17 +609,6 @@
             "Brot & Zeit Rothenburg o.d.T.",
             "BrotHaus Café im E-Center Rothenburg o.d.T.",
             "BrotHaus Café im Schlachthof"
-          ]
-        },
-        {
-          "rule": "lizenz-eintrag",
-          "severity": "warnung",
-          "message": "Einträge nennen eine andere Lizenz als der Datensatz (CC BY 4.0).",
-          "count": 8,
-          "examples": [
-            "Bronnenmühle Unter den Linden Rothenburg ob der Tauber",
-            "Ratsstube Rothenburg",
-            "Gasthaus Alter Keller"
           ]
         }
       ],
@@ -709,7 +700,7 @@
       "id": "skg-venus-stadtfuehrungen",
       "title": "Stadtführungen",
       "pageUrl": "https://rothenburg.bydata.de/datasets/skg-venus-stadtfuehrungen?locale=de",
-      "modified": "2026-11-06",
+      "modified": "2026-11-27",
       "periodicity": "weekly",
       "license": "CC BY 4.0",
       "items": 0,
@@ -773,18 +764,26 @@
       "id": "skg-venus-top-events-rothenburg",
       "title": "Top Events Rothenburg",
       "pageUrl": "https://rothenburg.bydata.de/datasets/skg-venus-top-events-rothenburg?locale=de",
-      "modified": "2026-10-30",
+      "modified": "2026-11-10",
       "periodicity": "weekly",
       "license": "CC0",
-      "items": 69,
-      "status": "gruen",
+      "items": 65,
+      "status": "gelb",
       "findings": [
+        {
+          "rule": "veraltet",
+          "severity": "warnung",
+          "message": "Als „wöchentlich\" aktualisiert angegeben, zuletzt geändert am 10.11.2026. Entweder fehlt eine Aktualisierung, oder die Angabe zur Häufigkeit passt nicht.",
+          "count": 0,
+          "examples": []
+        },
         {
           "rule": "webadresse",
           "severity": "hinweis",
           "message": "Webadressen ohne „https://“ oder nicht als Adresse lesbar.",
-          "count": 69,
+          "count": 65,
           "examples": [
+            "\"Silvesterfunkeln\" – gemeinsamer Start ins Jahr mit Licht, Musik und Leckereien",
             "Toppler Theater",
             "Rothenburger Reiterlesmarkt"
           ]
@@ -796,6 +795,15 @@
           "count": 1,
           "examples": [
             "Toppler Theater"
+          ]
+        },
+        {
+          "rule": "termin-abgelaufen",
+          "severity": "hinweis",
+          "message": "Termine, die schon vorbei sind.",
+          "count": 3,
+          "examples": [
+            "Rothenburger Reiterlesmarkt"
           ]
         }
       ],
@@ -815,19 +823,12 @@
       "id": "skg-venus-wanderwege",
       "title": "Wanderwege",
       "pageUrl": "https://rothenburg.bydata.de/datasets/skg-venus-wanderwege?locale=de",
-      "modified": "2026-09-11",
+      "modified": "2026-11-27",
       "periodicity": "weekly",
       "license": "CC BY 4.0",
       "items": 1,
-      "status": "gelb",
+      "status": "gruen",
       "findings": [
-        {
-          "rule": "veraltet",
-          "severity": "warnung",
-          "message": "Als „wöchentlich\" aktualisiert angegeben, zuletzt geändert am 11.09.2026. Entweder fehlt eine Aktualisierung, oder die Angabe zur Häufigkeit passt nicht.",
-          "count": 0,
-          "examples": []
-        },
         {
           "rule": "lizenz-eintrag-fehlt",
           "severity": "hinweis",
