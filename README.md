@@ -7,6 +7,8 @@
   
   *Ein Proof of Concept des OK Lab Rothenburg (in Gründung) – eine Initiative von Alexander Schnapper.*
   
+  🇩🇪 Deutsch · [🇬🇧 English](./README.en.md)
+  
   [![Website](https://img.shields.io/badge/Live%20Demo-rothenburg.digital-c2410c?style=flat-square)](https://rothenburg.digital/)
   [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg?style=flat-square)](./LICENSE)
   [![WCAG AAA](https://img.shields.io/badge/Barrierefreiheit-WCAG%20AAA-15803d?style=flat-square)](https://www.w3.org/WAI/WCAG22/quickref/)
