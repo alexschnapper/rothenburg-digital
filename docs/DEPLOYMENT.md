@@ -572,6 +572,13 @@ gelesen.
 | localhost, dev, staging | an (Demonstrator) |
 | prod | aus (Teaser-Modus) |
 
+**Beschluss 03.12.2026: Auf Prod bleibt der Chat zunächst aus.** Der Code-Default
+bleibt „an“ (siehe unten, warum). Deshalb setzt Prod `CHAT_DISABLED=1`
+**zusätzlich** zu `LANDING_PAGE=teaser`. Wird später das Portal freigeschaltet
+(`LANDING_PAGE` entfällt), bleibt der Chat so aus, bis `CHAT_DISABLED` bewusst
+entfernt wird. Dann die Auslöser aus `docs/SICHERHEIT-PROMPTS.md` („Bekannte
+Lücken“ 2–4) neu bewerten (#20).
+
 ## Startseite pro Umgebung
 
 Sobald eine Umgebung als Node-App läuft, entscheidet `LANDING_PAGE` zur
