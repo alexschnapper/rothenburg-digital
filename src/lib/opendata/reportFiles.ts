@@ -7,8 +7,9 @@ import type { HistoryEntry, QualityReport, Traffic } from "@/lib/opendata/qualit
 
 /**
  * Der eingecheckte Bericht und sein Verlauf (#80). Bewusst kein Live-Abruf:
- * Der wöchentliche Lauf legt einen PR an, und erst nach der Durchsicht stehen
- * neue Befunde auf `/daten`, im CSV- und im Chart-Export.
+ * Der wöchentliche Lauf legt einen PR an und mergt ihn nach `dev` und
+ * `staging`; erst danach stehen neue Befunde auf `/daten`, im CSV- und im
+ * Chart-Export. Auf `main` kommen sie mit dem nächsten Release.
  */
 export const report = reportJson as QualityReport;
 export const history = historyJson as HistoryEntry[];

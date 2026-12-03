@@ -54,6 +54,12 @@ const nfPercent = new Intl.NumberFormat("de-DE", {
 
 console.log(`Tageszusammenfassung Rothenburg Digital — ${s.day}`);
 console.log("-".repeat(50));
+// Ältere App-Stände liefern `chatEnabled` nicht; dann gilt der Chat als an.
+if (s.chatEnabled === false) {
+  console.log(
+    "Chat: aus (CHAT_DISABLED oder Teaser-Modus) — keine Anfragen erwartet.",
+  );
+}
 console.log(
   `Token heute:       ${nfInt.format(s.tokensToday)} von ${nfInt.format(s.budget)} (${s.budgetPercent}%)`,
 );

@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 
 import { usageSnapshot } from "@/lib/guard/ratelimit";
 import { textError } from "@/lib/guard/respond";
+import { chatEnabled } from "@/lib/landing";
 import { costEur } from "@/lib/llm/pricing";
 import { LlmConfigError, llmConfig } from "@/lib/llm/provider";
 
@@ -67,5 +68,11 @@ export async function GET(req: Request) {
     // sie zeigt dann eben keine Kostenschätzung.
   }
 
-  return Response.json({ ...snapshot, costEurToday });
+  // `chatEnabled` (#109): Ohne diese Angabe sähe ein abgeschalteter Chat in der
+  // Tageszusammenfassung aus wie ein Tag ohne Anfragen.
+  return Response.json({
+    ...snapshot,
+    costEurToday,
+    chatEnabled: chatEnabled(),
+  });
 }
