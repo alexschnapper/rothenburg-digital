@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T16:20:14.110Z",
+  "generatedAt": "2026-12-07T16:28:08.664Z",
   "catalog": "rothenburg-import",
   "datasets": [
     {
@@ -700,7 +700,7 @@
       "id": "skg-venus-stadtfuehrungen",
       "title": "Stadtführungen",
       "pageUrl": "https://rothenburg.bydata.de/datasets/skg-venus-stadtfuehrungen?locale=de",
-      "modified": "2026-11-27",
+      "modified": "2026-12-04",
       "periodicity": "weekly",
       "license": "CC BY 4.0",
       "items": 0,
@@ -767,7 +767,7 @@
       "modified": "2026-11-10",
       "periodicity": "weekly",
       "license": "CC0",
-      "items": 65,
+      "items": 58,
       "status": "gelb",
       "findings": [
         {
@@ -781,7 +781,7 @@
           "rule": "webadresse",
           "severity": "hinweis",
           "message": "Webadressen ohne „https://“ oder nicht als Adresse lesbar.",
-          "count": 65,
+          "count": 58,
           "examples": [
             "\"Silvesterfunkeln\" – gemeinsamer Start ins Jahr mit Licht, Musik und Leckereien",
             "Toppler Theater",
