@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T16:20:14.110Z",
+  "generatedAt": "2026-12-21T12:26:04.763Z",
   "catalog": "rothenburg-import",
   "datasets": [
     {
@@ -84,6 +84,13 @@
       "status": "gelb",
       "findings": [
         {
+          "rule": "veraltet",
+          "severity": "warnung",
+          "message": "Als „wöchentlich\" aktualisiert angegeben, zuletzt geändert am 26.11.2026. Entweder fehlt eine Aktualisierung, oder die Angabe zur Häufigkeit passt nicht.",
+          "count": 0,
+          "examples": []
+        },
+        {
           "rule": "lizenz-eintrag",
           "severity": "warnung",
           "message": "Einträge nennen eine andere Lizenz als der Datensatz (CC BY-SA 4.0).",
@@ -148,7 +155,7 @@
       "id": "skg-venus-einkaufsmoeglichkeiten",
       "title": "Einkaufsmöglichkeiten",
       "pageUrl": "https://rothenburg.bydata.de/datasets/skg-venus-einkaufsmoeglichkeiten?locale=de",
-      "modified": "2026-11-26",
+      "modified": "2026-12-15",
       "periodicity": "weekly",
       "license": "CC BY-SA 4.0",
       "items": 56,
@@ -232,7 +239,7 @@
       "id": "skg-venus-einzelhandel",
       "title": "Einzelhandel",
       "pageUrl": "https://rothenburg.bydata.de/datasets/skg-venus-einzelhandel?locale=de",
-      "modified": "2026-11-26",
+      "modified": "2026-12-15",
       "periodicity": "weekly",
       "license": "CC BY-SA 4.0",
       "items": 56,
@@ -316,19 +323,12 @@
       "id": "skg-venus-geniessen-ob-der-tauber",
       "title": "Genießen ob der Tauber",
       "pageUrl": "https://rothenburg.bydata.de/datasets/skg-venus-geniessen-ob-der-tauber?locale=de",
-      "modified": "2026-09-11",
+      "modified": "2026-12-15",
       "periodicity": "weekly",
       "license": "CC0",
       "items": 2,
-      "status": "gelb",
+      "status": "gruen",
       "findings": [
-        {
-          "rule": "veraltet",
-          "severity": "warnung",
-          "message": "Als „wöchentlich\" aktualisiert angegeben, zuletzt geändert am 11.09.2026. Entweder fehlt eine Aktualisierung, oder die Angabe zur Häufigkeit passt nicht.",
-          "count": 0,
-          "examples": []
-        },
         {
           "rule": "webadresse",
           "severity": "hinweis",
@@ -370,6 +370,13 @@
       "items": 7,
       "status": "gelb",
       "findings": [
+        {
+          "rule": "veraltet",
+          "severity": "warnung",
+          "message": "Als „wöchentlich\" aktualisiert angegeben, zuletzt geändert am 26.11.2026. Entweder fehlt eine Aktualisierung, oder die Angabe zur Häufigkeit passt nicht.",
+          "count": 0,
+          "examples": []
+        },
         {
           "rule": "oeffnungszeiten",
           "severity": "warnung",
@@ -556,19 +563,12 @@
       "id": "skg-venus-restaurants",
       "title": "Restaurants",
       "pageUrl": "https://rothenburg.bydata.de/datasets/skg-venus-restaurants?locale=de",
-      "modified": "2026-11-12",
+      "modified": "2026-12-15",
       "periodicity": "weekly",
       "license": "CC0",
       "items": 28,
-      "status": "gelb",
+      "status": "gruen",
       "findings": [
-        {
-          "rule": "veraltet",
-          "severity": "warnung",
-          "message": "Als „wöchentlich\" aktualisiert angegeben, zuletzt geändert am 12.11.2026. Entweder fehlt eine Aktualisierung, oder die Angabe zur Häufigkeit passt nicht.",
-          "count": 0,
-          "examples": []
-        },
         {
           "rule": "adresse",
           "severity": "hinweis",
@@ -700,7 +700,7 @@
       "id": "skg-venus-stadtfuehrungen",
       "title": "Stadtführungen",
       "pageUrl": "https://rothenburg.bydata.de/datasets/skg-venus-stadtfuehrungen?locale=de",
-      "modified": "2026-11-27",
+      "modified": "2026-12-18",
       "periodicity": "weekly",
       "license": "CC BY 4.0",
       "items": 0,
@@ -767,7 +767,7 @@
       "modified": "2026-11-10",
       "periodicity": "weekly",
       "license": "CC0",
-      "items": 65,
+      "items": 44,
       "status": "gelb",
       "findings": [
         {
@@ -781,7 +781,7 @@
           "rule": "webadresse",
           "severity": "hinweis",
           "message": "Webadressen ohne „https://“ oder nicht als Adresse lesbar.",
-          "count": 65,
+          "count": 44,
           "examples": [
             "\"Silvesterfunkeln\" – gemeinsamer Start ins Jahr mit Licht, Musik und Leckereien",
             "Toppler Theater",
@@ -827,8 +827,15 @@
       "periodicity": "weekly",
       "license": "CC BY 4.0",
       "items": 1,
-      "status": "gruen",
+      "status": "gelb",
       "findings": [
+        {
+          "rule": "veraltet",
+          "severity": "warnung",
+          "message": "Als „wöchentlich\" aktualisiert angegeben, zuletzt geändert am 27.11.2026. Entweder fehlt eine Aktualisierung, oder die Angabe zur Häufigkeit passt nicht.",
+          "count": 0,
+          "examples": []
+        },
         {
           "rule": "lizenz-eintrag-fehlt",
           "severity": "hinweis",
