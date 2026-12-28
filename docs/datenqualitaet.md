@@ -1,21 +1,15 @@
 # Datenqualität der offenen Daten
 
-Automatisch erstellt am 21.12.2026 von `scripts/datenqualitaet.mts` (Issue #80). Nicht von Hand bearbeiten.
+Automatisch erstellt am 28.12.2026 von `scripts/datenqualitaet.mts` (Issue #80). Nicht von Hand bearbeiten.
 
-Geprüft: 18 Datensätze der Stadt Rothenburg ob der Tauber bei [bydata](https://rothenburg.bydata.de/). 2 mit Fehlern, 14 mit Warnungen, 2 in Ordnung. Die Regeln stehen in `src/lib/opendata/quality.ts`. Die Befunde beschreiben die Daten, nicht die Menschen, die sie pflegen.
+Geprüft: 18 Datensätze der Stadt Rothenburg ob der Tauber bei [bydata](https://rothenburg.bydata.de/). 2 mit Fehlern, 13 mit Warnungen, 3 in Ordnung. Die Regeln stehen in `src/lib/opendata/quality.ts`. Die Befunde beschreiben die Daten, nicht die Menschen, die sie pflegen.
 
 ## Änderungen gegenüber dem letzten Bericht
 
-**Neu:**
-
-- Direktvermarkter Pop-Up Rothenburg: **Warnung:** Als „wöchentlich" aktualisiert angegeben, zuletzt geändert am 26.11.2026. Entweder fehlt eine Aktualisierung, oder die Angabe zur Häufigkeit passt nicht.
-- Handmade: **Warnung:** Als „wöchentlich" aktualisiert angegeben, zuletzt geändert am 26.11.2026. Entweder fehlt eine Aktualisierung, oder die Angabe zur Häufigkeit passt nicht.
-- Wanderwege: **Warnung:** Als „wöchentlich" aktualisiert angegeben, zuletzt geändert am 27.11.2026. Entweder fehlt eine Aktualisierung, oder die Angabe zur Häufigkeit passt nicht.
-
 **Behoben:**
 
-- Genießen ob der Tauber: Als „wöchentlich" aktualisiert angegeben, zuletzt geändert am 11.09.2026. Entweder fehlt eine Aktualisierung, oder die Angabe zur Häufigkeit passt nicht.
-- Restaurants: Als „wöchentlich" aktualisiert angegeben, zuletzt geändert am 12.11.2026. Entweder fehlt eine Aktualisierung, oder die Angabe zur Häufigkeit passt nicht.
+- Top Events Rothenburg: Als „wöchentlich" aktualisiert angegeben, zuletzt geändert am 10.11.2026. Entweder fehlt eine Aktualisierung, oder die Angabe zur Häufigkeit passt nicht.
+- Top Events Rothenburg: Termine, die schon vorbei sind.
 
 ## Übersicht
 
@@ -25,8 +19,8 @@ Geprüft: 18 Datensätze der Stadt Rothenburg ob der Tauber bei [bydata](https:/
 | [Direktvermarkter GOT Rothenburg](https://rothenburg.bydata.de/datasets/skg-venus-direktvermarkter-got-rothenburg?locale=de) | 15.09.2026 | 1 | CC0 | 🟡 Warnung | Genutzt: Einkaufen, Chat |
 | [Direktvermarkter Pop-Up Rothenburg](https://rothenburg.bydata.de/datasets/skg-venus-direktvermarkter-popup-rothenburg?locale=de) | 26.11.2026 | 12 | CC BY-SA 4.0 | 🟡 Warnung | Genutzt: Einkaufen, Chat |
 | [E-Ladesäulen](https://rothenburg.bydata.de/datasets/skg-venus-e-ladesaeulen?locale=de) | 15.09.2026 | 1 | CC0 | 🟡 Warnung | Genutzt: Parken & E-Laden, Chat |
-| [Einkaufsmöglichkeiten](https://rothenburg.bydata.de/datasets/skg-venus-einkaufsmoeglichkeiten?locale=de) | 15.12.2026 | 56 | CC BY-SA 4.0 | 🟡 Warnung | Genutzt: Einkaufen, Chat |
-| [Einzelhandel](https://rothenburg.bydata.de/datasets/skg-venus-einzelhandel?locale=de) | 15.12.2026 | 56 | CC BY-SA 4.0 | 🟡 Warnung | Genutzt: Einkaufen, Chat |
+| [Einkaufsmöglichkeiten](https://rothenburg.bydata.de/datasets/skg-venus-einkaufsmoeglichkeiten?locale=de) | 21.12.2026 | 57 | CC BY-SA 4.0 | 🟡 Warnung | Genutzt: Einkaufen, Chat |
+| [Einzelhandel](https://rothenburg.bydata.de/datasets/skg-venus-einzelhandel?locale=de) | 21.12.2026 | 57 | CC BY-SA 4.0 | 🟡 Warnung | Genutzt: Einkaufen, Chat |
 | [Genießen ob der Tauber](https://rothenburg.bydata.de/datasets/skg-venus-geniessen-ob-der-tauber?locale=de) | 15.12.2026 | 2 | CC0 | 🟢 in Ordnung | Über einen anderen Datensatz abgedeckt: Essen & Trinken, Chat |
 | [Handmade](https://rothenburg.bydata.de/datasets/skg-venus-handmade?locale=de) | 26.11.2026 | 7 | CC BY 4.0 | 🟡 Warnung | Genutzt: Einkaufen, Chat |
 | [Hitzeorte](https://rothenburg.bydata.de/datasets/skg-venus-hitzeorte?locale=de) | 16.10.2026 | 5 | CC0 | 🟡 Warnung | Genutzt: Notfall & Hitze, Chat |
@@ -35,9 +29,9 @@ Geprüft: 18 Datensätze der Stadt Rothenburg ob der Tauber bei [bydata](https:/
 | [Parkplätze und Wohnmobilstellplätze](https://rothenburg.bydata.de/datasets/skg-venus-parkplaetze?locale=de) | 22.10.2026 | 6 | CC0 | 🟡 Warnung | Genutzt: Parken & E-Laden, Chat |
 | [Restaurants](https://rothenburg.bydata.de/datasets/skg-venus-restaurants?locale=de) | 15.12.2026 | 28 | CC0 | 🟢 in Ordnung | Genutzt: Essen & Trinken, Chat |
 | [Sehenswürdigkeiten](https://rothenburg.bydata.de/datasets/skg-venus-sehenswuerdigkeiten?locale=de) | 16.10.2026 | 37 | CC BY 4.0 | 🔴 Fehler | Genutzt: Sehenswürdigkeiten, Chat |
-| [Stadtführungen](https://rothenburg.bydata.de/datasets/skg-venus-stadtfuehrungen?locale=de) | 18.12.2026 | 0 | CC BY 4.0 | 🔴 Fehler | Nicht genutzt |
+| [Stadtführungen](https://rothenburg.bydata.de/datasets/skg-venus-stadtfuehrungen?locale=de) | 25.12.2026 | 0 | CC BY 4.0 | 🔴 Fehler | Nicht genutzt |
 | [Top 10 Rothenburg](https://rothenburg.bydata.de/datasets/skg-venus-top-10-rothenburg?locale=de) | 16.10.2026 | 2 | CC0 | 🟡 Warnung | Über einen anderen Datensatz abgedeckt: Sehenswürdigkeiten, Chat |
-| [Top Events Rothenburg](https://rothenburg.bydata.de/datasets/skg-venus-top-events-rothenburg?locale=de) | 10.11.2026 | 44 | CC0 | 🟡 Warnung | Genutzt: Termin-Feed (iCalendar, GeoJSON) |
+| [Top Events Rothenburg](https://rothenburg.bydata.de/datasets/skg-venus-top-events-rothenburg?locale=de) | 21.12.2026 | 38 | CC0 | 🟢 in Ordnung | Genutzt: Termin-Feed (iCalendar, GeoJSON) |
 | [Wanderwege](https://rothenburg.bydata.de/datasets/skg-venus-wanderwege?locale=de) | 27.11.2026 | 1 | CC BY 4.0 | 🟡 Warnung | Nicht genutzt |
 
 Begründungen zur Nutzung stehen in `src/lib/opendata/inventory.ts` (Issue #66).
@@ -75,7 +69,7 @@ Begründungen zur Nutzung stehen in `src/lib/opendata/inventory.ts` (Issue #66).
 - **Hinweis:** Straße oder Ort fehlen in der Adresse. (1) Zum Beispiel: VrEiMaN Ökolebensmittel.
 - **Warnung:** Öffnungszeiten stehen in einer Form, die sich nicht maschinell lesen lässt. (1) Zum Beispiel: Candy Castle - Bonbonmanufaktur.
 - **Hinweis:** Webadressen ohne „https://“ oder nicht als Adresse lesbar. (4) Zum Beispiel: Kleiner Weihnachtsladen; Früchte und Feinkost Endreß; Rosenpavillion.
-- **Hinweis:** Einträge ohne eigene Lizenzangabe. (2) Zum Beispiel: REWE Dominik Stahl; Möbel Kölblin GmbH.
+- **Hinweis:** Einträge ohne eigene Lizenzangabe. (3) Zum Beispiel: REWE Dominik Stahl; Möbel Kölblin GmbH; Pantermehl Millinery Atelier für Hüte & Kopfbedeckungen Pantermehl Millinery Ate.
 - **Warnung:** Einträge nennen eine andere Lizenz als der Datensatz (CC BY-SA 4.0). (53) Zum Beispiel: Claudia Hädicke Künstlerin; Kleiner Weihnachtsladen; Hörgeräte Eisen GmbH & Co. KG.
 
 ### Einzelhandel
@@ -84,7 +78,7 @@ Begründungen zur Nutzung stehen in `src/lib/opendata/inventory.ts` (Issue #66).
 - **Hinweis:** Straße oder Ort fehlen in der Adresse. (1) Zum Beispiel: VrEiMaN Ökolebensmittel.
 - **Warnung:** Öffnungszeiten stehen in einer Form, die sich nicht maschinell lesen lässt. (1) Zum Beispiel: Candy Castle - Bonbonmanufaktur.
 - **Hinweis:** Webadressen ohne „https://“ oder nicht als Adresse lesbar. (4) Zum Beispiel: Kleiner Weihnachtsladen; Früchte und Feinkost Endreß; Rosenpavillion.
-- **Hinweis:** Einträge ohne eigene Lizenzangabe. (2) Zum Beispiel: REWE Dominik Stahl; Möbel Kölblin GmbH.
+- **Hinweis:** Einträge ohne eigene Lizenzangabe. (3) Zum Beispiel: REWE Dominik Stahl; Möbel Kölblin GmbH; Pantermehl Millinery Atelier für Hüte & Kopfbedeckungen Pantermehl Millinery Ate.
 - **Warnung:** Einträge nennen eine andere Lizenz als der Datensatz (CC BY-SA 4.0). (53) Zum Beispiel: Claudia Hädicke Künstlerin; Kleiner Weihnachtsladen; Hörgeräte Eisen GmbH & Co. KG.
 
 ### Genießen ob der Tauber
@@ -143,10 +137,8 @@ Begründungen zur Nutzung stehen in `src/lib/opendata/inventory.ts` (Issue #66).
 
 ### Top Events Rothenburg
 
-- **Warnung:** Als „wöchentlich" aktualisiert angegeben, zuletzt geändert am 10.11.2026. Entweder fehlt eine Aktualisierung, oder die Angabe zur Häufigkeit passt nicht.
-- **Hinweis:** Webadressen ohne „https://“ oder nicht als Adresse lesbar. (44) Zum Beispiel: "Silvesterfunkeln" – gemeinsamer Start ins Jahr mit Licht, Musik und Leckereien; Toppler Theater; Rothenburger Reiterlesmarkt.
+- **Hinweis:** Webadressen ohne „https://“ oder nicht als Adresse lesbar. (38) Zum Beispiel: "Silvesterfunkeln" – gemeinsamer Start ins Jahr mit Licht, Musik und Leckereien; Toppler Theater; Rothenburger Reiterlesmarkt.
 - **Hinweis:** Termine ohne Datum. (1) Zum Beispiel: Toppler Theater.
-- **Hinweis:** Termine, die schon vorbei sind. (3) Zum Beispiel: Rothenburger Reiterlesmarkt.
 
 ### Wanderwege
 
