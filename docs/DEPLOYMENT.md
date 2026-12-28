@@ -8,7 +8,7 @@ nur an unterschiedlichen Orten hinterlegt.
 
 | Variable | Zweck | Client-sichtbar? |
 |---|---|---|
-| `LANDING_PAGE` | `teaser` zeigt unter `/` die statische Seite und schaltet den Chat ab; sonst Chat-Portal. **Nur auf Prod setzen** | ❌ nur Server |
+| `LANDING_PAGE` | `teaser` zeigt unter `/` die statische Seite, schaltet den Chat ab und verbirgt den Datenbereich (404); sonst Chat-Portal. **Nur auf Prod setzen** | ❌ nur Server |
 | `LLM_PROVIDER` | `mistral` (Default, EU) oder `anthropic` (Ausnahmefall) — siehe „Provider pro Umgebung" | ❌ nur Server |
 | `ANTHROPIC_API_KEY` | Anthropic API Key für die Chat-Route | ❌ nur Server |
 | `ANTHROPIC_MODEL` | optional; überschreibt das Modell (Default: `claude-sonnet-5`) | ❌ nur Server |
@@ -468,6 +468,7 @@ vertretbar, die Umstellung gehört aber in eine ruhige Zeit.
      Eingabefeld
    - `/rothenburg_digital.svg` liefert 200
    - `/api/chat` liefert 503
+   - `/daten` und `/parken` liefern 404
    - `/.env.production.local` und `/.git/config` liefern 403 oder 404
 8. **Automatik einschalten:** Deployment-Modus wieder auf **Automatisch**.
 
@@ -585,12 +586,12 @@ Sobald eine Umgebung als Node-App läuft, entscheidet `LANDING_PAGE` zur
 Laufzeit, was `/` zeigt. Das Chat-Portal soll auf localhost, dev und staging
 sichtbar sein — auf Prod noch nicht:
 
-| Umgebung | `LANDING_PAGE` | `/` zeigt | `/api/chat` |
-|---|---|---|---|
-| localhost / dev / staging | *nicht gesetzt* | Chat-Portal | aktiv |
-| **prod** | `teaser` | `public/teaser.html` | 503 (abgeschaltet) |
+| Umgebung | `LANDING_PAGE` | `/` zeigt | `/api/chat` | Datenbereich |
+|---|---|---|---|---|
+| localhost / dev / staging | *nicht gesetzt* | Chat-Portal | aktiv | sichtbar |
+| **prod** | `teaser` | `public/teaser.html` | 503 (abgeschaltet) | 404 |
 
-Vier Dinge, die dazugehören:
+Fünf Dinge, die dazugehören:
 
 - **Prod muss die Variable setzen** — sobald Prod als Node-App läuft. Solange
   dort nginx eine statische `index.html` ausliefert, ist die Variable
@@ -603,6 +604,10 @@ Vier Dinge, die dazugehören:
   nicht zeigt, soll keinen offenen, kostenpflichtigen LLM-Endpoint dahinter
   haben. Wer die API vor dem Livegang der Seite testen will, setzt zusätzlich
   `CHAT_DISABLED=0`.
+- **Der Teaser-Modus verbirgt den Datenbereich.** `/daten` mit allen Feeds und
+  Exporten sowie `/parken`, `/essen-trinken`, `/einkaufen`,
+  `/sehenswuerdigkeiten` und `/notfall-hitze` antworten mit der 404-Seite. Die
+  Liste steht in `src/proxy.ts`. Entfällt `LANDING_PAGE`, sind sie sichtbar.
 - **Es ist ein Rewrite, kein Redirect.** Die Adresse bleibt
   `https://rothenburg.digital/`, ausgeliefert wird byte-genau die bisherige
   Seite. Umgesetzt in `src/proxy.ts` (in Next.js 16 der Nachfolger von
