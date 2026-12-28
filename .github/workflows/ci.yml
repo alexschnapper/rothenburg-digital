@@ -18,6 +18,9 @@ on:
     branches: [dev, staging, main]
   pull_request:
     branches: [dev, main]
+  # Für `datenqualitaet.yml`: Merges mit dem `GITHUB_TOKEN` lösen kein `push`
+  # aus, der Bericht-Lauf startet Prüfung und Deployment deshalb hierüber.
+  workflow_dispatch:
 
 # Nur Lesezugriff — der Workflow braucht nichts anderes.
 permissions:
@@ -85,7 +88,7 @@ jobs:
   # Environment `production` verlangt vor dem Start eine Freigabe von Hand.
   deploy:
     needs: verify
-    if: github.event_name == 'push' && contains(vars.DEPLOY_BRANCHES, github.ref_name)
+    if: github.event_name != 'pull_request' && contains(vars.DEPLOY_BRANCHES, github.ref_name)
     runs-on: ubuntu-latest
     environment: ${{ github.ref_name == 'main' && 'production' || github.ref_name }}
     # Eigene Gruppe ohne Abbruch: ein Upload darf nicht mittendrin enden.

@@ -16,9 +16,12 @@
 # - Damit der PR entstehen kann, muss in den Repo-Einstellungen unter
 #   Actions → General „Allow GitHub Actions to create and approve pull
 #   requests" an sein. Sonst bleibt es beim Branch und einer Warnung.
-# - PRs mit dem `GITHUB_TOKEN` lösen keinen CI-Lauf aus. Der Bericht ändert
-#   nur JSON und Markdown; `verify` läuft spätestens beim nächsten Push auf dev.
-#   Für `dev` und `staging` gibt es keine Pflicht-Checks, deshalb geht der
+# - Merges mit dem `GITHUB_TOKEN` lösen keinen CI-Lauf aus, also auch kein
+#   Deployment. Der Lauf startet `ci.yml` deshalb selbst (`workflow_dispatch`).
+# - Erst `dev` ausrollen und abwarten, dann `staging`: Als am 28.12.2026 alle
+#   Merges in Sekunden kamen, war der Server einige Minuten nicht erreichbar.
+#   Schlägt `dev` fehl, bleibt `staging` auf dem alten Stand.
+# - Für `dev` und `staging` gibt es keine Pflicht-Checks, deshalb geht der
 #   Merge ohne `--auto` direkt durch.
 # - Klappt das Anlegen oder Mergen nicht, bleibt der PR offen und die Seite
 #   zeigt weiter den alten Stand. Der Lauf schlägt dann nicht fehl, sondern
@@ -35,6 +38,8 @@ permissions:
   contents: write
   pull-requests: write
   issues: write
+  # Startet ci.yml nach dem Merge.
+  actions: write
 
 concurrency:
   group: datenqualitaet
@@ -114,9 +119,43 @@ jobs:
             exit 0
           fi
 
-          # Nach `dev` mergen, dann denselben Stand nach `staging`.
+          # Startet Prüfung und Deployment für einen Branch und setzt LAUF.
+          ausrollen() {
+            local seit
+            seit=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+            LAUF=""
+            gh workflow run ci.yml --ref "$1" || return 1
+            for _ in $(seq 1 12); do
+              sleep 5
+              LAUF=$(gh run list --workflow ci.yml --branch "$1" --event workflow_dispatch \
+                --created ">=$seit" --limit 1 --json databaseId -q '.[0].databaseId // empty') || LAUF=""
+              [ -n "$LAUF" ] && return 0
+            done
+            return 1
+          }
+
+          # Wartet höchstens 30 Minuten; nur ein erfolgreicher Lauf zählt.
+          abwarten() {
+            local stand
+            for _ in $(seq 1 90); do
+              stand=$(gh run view "$1" --json status,conclusion -q '.status + " " + .conclusion') || stand=""
+              case "$stand" in
+                "completed success") return 0 ;;
+                completed*) return 1 ;;
+              esac
+              sleep 20
+            done
+            return 1
+          }
+
+          # Nach `dev` mergen und ausrollen, dann denselben Stand nach `staging`.
           if ! gh pr merge "$BRANCH" --merge; then
             echo "::warning::Bericht-PR nach dev nicht gemergt, er bleibt offen."
+            exit 0
+          fi
+
+          if ! ausrollen dev || ! abwarten "$LAUF"; then
+            echo "::warning::Bericht ist auf dev gemergt, aber nicht erfolgreich ausgerollt. staging bleibt auf dem alten Stand."
             exit 0
           fi
 
@@ -138,6 +177,11 @@ jobs:
               --body "Derselbe Bericht wie im PR nach \`dev\`, automatisch nur mit den Berichtsdateien. Ausnahme von „staging nur auf Freigabe“ (#80)." \
             || ! gh pr merge "$BRANCH-staging" --merge --delete-branch; then
             echo "::warning::Bericht-PR nach staging nicht gemergt, Branch $BRANCH-staging bleibt bestehen."
+            exit 0
+          fi
+          # Hier nicht warten: Schlägt das Deployment fehl, ist der CI-Lauf rot.
+          if ! ausrollen staging; then
+            echo "::warning::Bericht ist auf staging gemergt, das Deployment wurde nicht gestartet."
           fi
 
       - name: Sammel-Issue finden oder anlegen

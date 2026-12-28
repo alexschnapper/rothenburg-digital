@@ -340,7 +340,8 @@ Rückmeldung an die Datenhalter gedacht sind.
   nichts Relatives wie „vor 51 Tagen".
 - **Seite `/daten`:** zeigt den eingecheckten Bericht, keinen Live-Abruf. Neue
   Befunde erscheinen erst, wenn der Bericht-PR gemergt ist. Das macht der
-  Workflow selbst, nach `dev` und (nur die Berichtsdateien) nach `staging`;
+  Workflow selbst, nach `dev` und (nur die Berichtsdateien) nach `staging`.
+  Danach startet er jeweils das Deployment, `staging` erst nach `dev`;
   auf `main` kommt der Bericht mit dem nächsten Release.
 - **Dashboard (#84):** Logik in `src/lib/opendata/dashboard.ts`, Darstellung in
   `src/components/daten/`. Hauptansicht ist die Matrix Datensatz × Regel
