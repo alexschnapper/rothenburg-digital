@@ -25,6 +25,12 @@ export type LandingMode = "chat" | "teaser";
 /** Pfad der statischen Teaser-Seite (liegt in `public/`). */
 export const TEASER_PATH = "/teaser.html";
 
+/**
+ * Ziel für Seiten, die im Teaser-Modus verborgen sind (`src/proxy.ts`). Hier
+ * darf es keine Route geben, damit Next die 404-Seite mit Status 404 liefert.
+ */
+export const HIDDEN_PATH = "/nicht-verfuegbar";
+
 export function landingMode(): LandingMode {
   return (process.env.LANDING_PAGE ?? "").trim().toLowerCase() === "teaser"
     ? "teaser"
