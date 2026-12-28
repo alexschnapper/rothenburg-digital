@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T12:26:04.763Z",
+  "generatedAt": "2026-12-28T11:19:33.888Z",
   "catalog": "rothenburg-import",
   "datasets": [
     {
@@ -155,10 +155,10 @@
       "id": "skg-venus-einkaufsmoeglichkeiten",
       "title": "Einkaufsmöglichkeiten",
       "pageUrl": "https://rothenburg.bydata.de/datasets/skg-venus-einkaufsmoeglichkeiten?locale=de",
-      "modified": "2026-12-15",
+      "modified": "2026-12-21",
       "periodicity": "weekly",
       "license": "CC BY-SA 4.0",
-      "items": 56,
+      "items": 57,
       "status": "gelb",
       "findings": [
         {
@@ -205,10 +205,11 @@
           "rule": "lizenz-eintrag-fehlt",
           "severity": "hinweis",
           "message": "Einträge ohne eigene Lizenzangabe.",
-          "count": 2,
+          "count": 3,
           "examples": [
             "REWE Dominik Stahl",
-            "Möbel Kölblin GmbH"
+            "Möbel Kölblin GmbH",
+            "Pantermehl Millinery Atelier für Hüte & Kopfbedeckungen Pantermehl Millinery Ate"
           ]
         },
         {
@@ -239,10 +240,10 @@
       "id": "skg-venus-einzelhandel",
       "title": "Einzelhandel",
       "pageUrl": "https://rothenburg.bydata.de/datasets/skg-venus-einzelhandel?locale=de",
-      "modified": "2026-12-15",
+      "modified": "2026-12-21",
       "periodicity": "weekly",
       "license": "CC BY-SA 4.0",
-      "items": 56,
+      "items": 57,
       "status": "gelb",
       "findings": [
         {
@@ -289,10 +290,11 @@
           "rule": "lizenz-eintrag-fehlt",
           "severity": "hinweis",
           "message": "Einträge ohne eigene Lizenzangabe.",
-          "count": 2,
+          "count": 3,
           "examples": [
             "REWE Dominik Stahl",
-            "Möbel Kölblin GmbH"
+            "Möbel Kölblin GmbH",
+            "Pantermehl Millinery Atelier für Hüte & Kopfbedeckungen Pantermehl Millinery Ate"
           ]
         },
         {
@@ -700,7 +702,7 @@
       "id": "skg-venus-stadtfuehrungen",
       "title": "Stadtführungen",
       "pageUrl": "https://rothenburg.bydata.de/datasets/skg-venus-stadtfuehrungen?locale=de",
-      "modified": "2026-12-18",
+      "modified": "2026-12-25",
       "periodicity": "weekly",
       "license": "CC BY 4.0",
       "items": 0,
@@ -764,24 +766,17 @@
       "id": "skg-venus-top-events-rothenburg",
       "title": "Top Events Rothenburg",
       "pageUrl": "https://rothenburg.bydata.de/datasets/skg-venus-top-events-rothenburg?locale=de",
-      "modified": "2026-11-10",
+      "modified": "2026-12-21",
       "periodicity": "weekly",
       "license": "CC0",
-      "items": 44,
-      "status": "gelb",
+      "items": 38,
+      "status": "gruen",
       "findings": [
-        {
-          "rule": "veraltet",
-          "severity": "warnung",
-          "message": "Als „wöchentlich\" aktualisiert angegeben, zuletzt geändert am 10.11.2026. Entweder fehlt eine Aktualisierung, oder die Angabe zur Häufigkeit passt nicht.",
-          "count": 0,
-          "examples": []
-        },
         {
           "rule": "webadresse",
           "severity": "hinweis",
           "message": "Webadressen ohne „https://“ oder nicht als Adresse lesbar.",
-          "count": 44,
+          "count": 38,
           "examples": [
             "\"Silvesterfunkeln\" – gemeinsamer Start ins Jahr mit Licht, Musik und Leckereien",
             "Toppler Theater",
@@ -795,15 +790,6 @@
           "count": 1,
           "examples": [
             "Toppler Theater"
-          ]
-        },
-        {
-          "rule": "termin-abgelaufen",
-          "severity": "hinweis",
-          "message": "Termine, die schon vorbei sind.",
-          "count": 3,
-          "examples": [
-            "Rothenburger Reiterlesmarkt"
           ]
         }
       ],
