@@ -8,7 +8,7 @@ nur an unterschiedlichen Orten hinterlegt.
 
 | Variable | Zweck | Client-sichtbar? |
 |---|---|---|
-| `LANDING_PAGE` | `teaser` zeigt unter `/` die statische Seite und schaltet den Chat ab; sonst Chat-Portal. **Nur auf Prod setzen** | ❌ nur Server |
+| `LANDING_PAGE` | `teaser` zeigt unter `/` die statische Seite, schaltet den Chat ab und verbirgt den Datenbereich (404); sonst Chat-Portal. **Nur auf Prod setzen** | ❌ nur Server |
 | `LLM_PROVIDER` | `mistral` (Default, EU) oder `anthropic` (Ausnahmefall) — siehe „Provider pro Umgebung" | ❌ nur Server |
 | `ANTHROPIC_API_KEY` | Anthropic API Key für die Chat-Route | ❌ nur Server |
 | `ANTHROPIC_MODEL` | optional; überschreibt das Modell (Default: `claude-sonnet-5`) | ❌ nur Server |
@@ -468,6 +468,7 @@ vertretbar, die Umstellung gehört aber in eine ruhige Zeit.
      Eingabefeld
    - `/rothenburg_digital.svg` liefert 200
    - `/api/chat` liefert 503
+   - `/daten` und `/parken` liefern 404
    - `/.env.production.local` und `/.git/config` liefern 403 oder 404
 8. **Automatik einschalten:** Deployment-Modus wieder auf **Automatisch**.
 
@@ -543,9 +544,41 @@ Hinweis „Restore branch“ im gemergten PR oder
 
 ### Portal auf Prod freischalten
 
-`MISTRAL_API_KEY` setzen, `LANDING_PAGE` entfernen, **Restart App**. Ein Rebuild
-ist dafür nicht nötig, das Flag wird zur Laufzeit gelesen. Danach prüfen, dass `/`
-das Portal zeigt und `/api/chat` antwortet.
+**Ohne Chat (empfohlen, #109):** `LANDING_PAGE` entfernen, `CHAT_DISABLED=1`
+setzen, **Restart App**. `/` zeigt das Portal mit den Datenseiten, ohne Chat;
+ein `MISTRAL_API_KEY` ist nicht nötig. Prüfen: Auf `/` kein Chat,
+`/datenschutz` und `/kosten` zeigen „Der Chat ist in dieser Umgebung
+abgeschaltet“, `POST /api/chat` antwortet mit 503.
+
+**Mit Chat:** zusätzlich `MISTRAL_API_KEY` setzen und `CHAT_DISABLED`
+entfernen. Danach prüfen, dass `/api/chat` antwortet.
+
+Ein Rebuild ist in beiden Fällen nicht nötig, die Werte werden zur Laufzeit
+gelesen.
+
+### Chat an oder aus (#109)
+
+`CHAT_DISABLED=1` schaltet den Chat je Umgebung ab, `chatEnabled()` in
+`src/lib/landing.ts` entscheidet:
+
+- `/api/chat` antwortet mit 503, ohne das Modell zu fragen.
+- Die Startseite zeigt keinen Chat und keinen Hinweis darauf.
+- `/datenschutz` und `/kosten` bleiben erreichbar (alte Links), mit dem Hinweis
+  „Der Chat ist in dieser Umgebung abgeschaltet“.
+- Ohne `CHAT_DISABLED` gilt: an, außer im Teaser-Modus. `CHAT_DISABLED=0`
+  schaltet ihn auch im Teaser-Modus ein.
+
+| Umgebung | Stand 06.11.2026 |
+|---|---|
+| localhost, dev, staging | an (Demonstrator) |
+| prod | aus (Teaser-Modus) |
+
+**Beschluss 03.12.2026: Auf Prod bleibt der Chat zunächst aus.** Der Code-Default
+bleibt „an“ (siehe unten, warum). Deshalb setzt Prod `CHAT_DISABLED=1`
+**zusätzlich** zu `LANDING_PAGE=teaser`. Wird später das Portal freigeschaltet
+(`LANDING_PAGE` entfällt), bleibt der Chat so aus, bis `CHAT_DISABLED` bewusst
+entfernt wird. Dann die Auslöser aus `docs/SICHERHEIT-PROMPTS.md` („Bekannte
+Lücken“ 2–4) neu bewerten (#20).
 
 ## Startseite pro Umgebung
 
@@ -553,12 +586,12 @@ Sobald eine Umgebung als Node-App läuft, entscheidet `LANDING_PAGE` zur
 Laufzeit, was `/` zeigt. Das Chat-Portal soll auf localhost, dev und staging
 sichtbar sein — auf Prod noch nicht:
 
-| Umgebung | `LANDING_PAGE` | `/` zeigt | `/api/chat` |
-|---|---|---|---|
-| localhost / dev / staging | *nicht gesetzt* | Chat-Portal | aktiv |
-| **prod** | `teaser` | `public/teaser.html` | 503 (abgeschaltet) |
+| Umgebung | `LANDING_PAGE` | `/` zeigt | `/api/chat` | Datenbereich |
+|---|---|---|---|---|
+| localhost / dev / staging | *nicht gesetzt* | Chat-Portal | aktiv | sichtbar |
+| **prod** | `teaser` | `public/teaser.html` | 503 (abgeschaltet) | 404 |
 
-Vier Dinge, die dazugehören:
+Fünf Dinge, die dazugehören:
 
 - **Prod muss die Variable setzen** — sobald Prod als Node-App läuft. Solange
   dort nginx eine statische `index.html` ausliefert, ist die Variable
@@ -571,6 +604,10 @@ Vier Dinge, die dazugehören:
   nicht zeigt, soll keinen offenen, kostenpflichtigen LLM-Endpoint dahinter
   haben. Wer die API vor dem Livegang der Seite testen will, setzt zusätzlich
   `CHAT_DISABLED=0`.
+- **Der Teaser-Modus verbirgt den Datenbereich.** `/daten` mit allen Feeds und
+  Exporten sowie `/parken`, `/essen-trinken`, `/einkaufen`,
+  `/sehenswuerdigkeiten` und `/notfall-hitze` antworten mit der 404-Seite. Die
+  Liste steht in `src/proxy.ts`. Entfällt `LANDING_PAGE`, sind sie sichtbar.
 - **Es ist ein Rewrite, kein Redirect.** Die Adresse bleibt
   `https://rothenburg.digital/`, ausgeliefert wird byte-genau die bisherige
   Seite. Umgesetzt in `src/proxy.ts` (in Next.js 16 der Nachfolger von
