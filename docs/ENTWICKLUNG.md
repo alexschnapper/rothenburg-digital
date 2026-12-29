@@ -88,9 +88,10 @@ Der Umschalter liegt in `src/lib/landing.ts`, der Rewrite in `src/proxy.ts`.
 Warum das existiert und welche Umgebung was setzt: siehe
 [`DEPLOYMENT.md`](./DEPLOYMENT.md#startseite-pro-umgebung).
 
-**Aufbau des Portals (#82):** Oben stehen die offenen Daten (Kacheln, die
-Datenqualität vorn), darunter der Chat als eingeklappter Demonstrator
-(`<details id="chat">`). Das gilt für alle Umgebungen gleich, damit dev zeigt,
+**Aufbau des Portals (#82):** Oben stehen die offenen Daten: die
+Datenqualität hervorgehoben mit den Zahlen aus dem Bericht, daneben die
+Bereiche als Liste, ohne Emojis als Icons (#163). Darunter folgt der Chat als
+eingeklappter Demonstrator (`<details id="chat">`). Das gilt für alle Umgebungen gleich, damit dev zeigt,
 was später auf staging steht. Der Teaser (`public/teaser.html`, Prod) stellt
 ebenfalls die Daten vorn, verlinkt `/daten` aber bewusst noch nicht.
 
@@ -527,7 +528,7 @@ und MIT-Lizenz stehen in [`.claude/skills/FLOW.md`](../.claude/skills/FLOW.md).
   Der Rahmen ist auf dem Desktop breit (`max-w-screen-2xl`), Fließtext,
   Infokästen und Kopf bleiben mit `PROSE` (`max-w-3xl`) bei höchstens etwa
   80 Zeichen pro Zeile (WCAG 1.4.8). Breit werden nur Kartenlisten
-  (`CARD_GRID`: 1, ab `sm` 2, ab `xl` 3 Spalten), Kacheln und Tabellen; zwei
+  (`CARD_GRID`: 1, ab `sm` 2, ab `xl` 3 Spalten), die Startseite und Tabellen; zwei
   Bereiche nebeneinander mit `SIDE_BY_SIDE` (Parken | E-Laden,
   Defibrillatoren | Hitze, Tage | Monate auf `/kosten`). Raster immer mit
   `grid-cols-1` statt impliziter Spalte, sonst schiebt ein langes Wort (URL)

@@ -54,7 +54,7 @@ function PlaceCard({ place }: { place: Place }) {
 
       {place.camper && (
         <p className="w-fit rounded-full border border-[color:var(--color-border)] px-3 py-0.5 text-xs font-medium">
-          🚐 Auch für Wohnmobile
+          Auch für Wohnmobile
         </p>
       )}
 
