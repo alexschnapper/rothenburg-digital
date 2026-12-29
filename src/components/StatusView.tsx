@@ -31,7 +31,7 @@ export default function StatusView({
             alt=""
             width={56}
             height={56}
-            className="h-14 w-14 shrink-0 rounded-xl"
+            className="h-14 w-14 shrink-0 rounded-card"
           />
           <p className="text-sm font-bold uppercase tracking-wide text-brand">
             Rothenburg Digital
@@ -58,7 +58,7 @@ export default function StatusView({
           {/* Nicht „… und zum Chat": Auf Prod zeigt `/` die Teaser-Seite. */}
           <Link
             href="/"
-            className="rounded-md bg-brand px-4 py-2 font-medium text-white underline-offset-2 hover:underline"
+            className="rounded-control bg-brand px-4 py-2 font-medium text-white underline-offset-2 hover:underline"
           >
             Zur Startseite
           </Link>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import DataNotice, { DataUnavailable } from "@/components/DataNotice";
 import ExternalLink from "@/components/ExternalLink";
 import PageShell, { CARD_GRID } from "@/components/PageShell";
 import FeedJsonLd from "@/components/FeedJsonLd";
@@ -39,7 +40,7 @@ const GROUPS: { group: SightGroup; title: string; intro?: string }[] = [
 
 function SightCard({ sight }: { sight: Sight }) {
   return (
-    <li className="flex flex-col gap-3 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-muted)] p-4">
+    <li className="flex flex-col gap-3 rounded-card border border-[color:var(--color-border)] bg-[color:var(--color-muted)] p-card">
       <div className="flex flex-col gap-1">
         <h3 className="text-base font-bold leading-tight">{sight.name}</h3>
         {sight.types.length > 0 && (
@@ -68,15 +69,13 @@ function SightCard({ sight }: { sight: Sight }) {
       <div className="mt-auto flex flex-wrap gap-3 text-sm">
         <ExternalLink
           href={sight.mapUrl}
-          className="rounded-md bg-brand px-3 py-1.5 font-medium text-white underline-offset-2 hover:underline"
+          className="rounded-control bg-brand px-3 py-1.5 font-medium text-white underline-offset-2 hover:underline"
         >
           Auf der Karte zeigen
         </ExternalLink>
         {/* Die Webcam der Stadt zeigt genau diesen Platz (#71). */}
         {sight.name === "Marktplatz" && (
-          <ExternalLink href={WEBCAM_URL}>
-            <span aria-hidden="true">📷 </span>Webcam der Stadt
-          </ExternalLink>
+          <ExternalLink href={WEBCAM_URL}>Webcam der Stadt</ExternalLink>
         )}
       </div>
     </li>
@@ -98,17 +97,9 @@ export default async function SehenswuerdigkeitenPage() {
       }
     >
       {!data ? (
-        <p
-          role="status"
-          className="max-w-3xl rounded-lg border border-[color:var(--color-border)] border-l-4 border-l-brand bg-[color:var(--color-muted)] px-4 py-3 text-sm"
-        >
-          Die Daten sind gerade nicht abrufbar. Bitte versuchen Sie es später
-          noch einmal oder informieren Sie sich auf{" "}
-          <ExternalLink href="https://www.rothenburg-tourismus.de">
-            rothenburg-tourismus.de
-          </ExternalLink>
-          .
-        </p>
+        <DataUnavailable />
+      ) : data.sights.length === 0 ? (
+        <DataNotice>In den offenen Daten ist derzeit keine Sehenswürdigkeit eingetragen.</DataNotice>
       ) : (
         GROUPS.map(({ group, title, intro }) => {
           const sights = data.sights.filter((sight) => sight.group === group);
@@ -135,7 +126,7 @@ export default async function SehenswuerdigkeitenPage() {
 
       <section
         aria-labelledby="fehlt-heading"
-        className="flex max-w-3xl flex-col gap-2 rounded-lg border border-[color:var(--color-border)] px-4 py-3 text-sm"
+        className="flex max-w-3xl flex-col gap-2 rounded-card border border-[color:var(--color-border)] px-card py-stack text-sm"
       >
         <h2 id="fehlt-heading" className="text-base font-bold">
           Was hier (noch) fehlt

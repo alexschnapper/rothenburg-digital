@@ -7,6 +7,8 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 
+import { berlinDay } from "@/lib/berlinDay";
+
 /**
  * Verbrauchsverlauf für die Kostenseite (Issue #48).
  *
@@ -54,10 +56,6 @@ function fileMtime(): number | null {
     return null;
   }
 }
-
-/** Kalendertag in deutscher Zeit, z. B. `2026-11-04`. */
-export const berlinDay = (date: Date): string =>
-  date.toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
 
 /**
  * Stand aus der Datei, neu gelesen, sobald sie sich geändert hat.

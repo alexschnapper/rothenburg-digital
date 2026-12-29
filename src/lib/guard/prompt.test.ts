@@ -21,7 +21,8 @@ describe("systemPrompt: Betreiber und Finanzierung", () => {
 
   it("nennt die private Finanzierung und verbietet Vermutungen", () => {
     expect(prompt).toContain(FUNDING_TEXT);
-    expect(FUNDING_TEXT).toContain("Privatperson");
+    expect(FUNDING_TEXT).toContain("Alexander Schnapper privat");
+    expect(FUNDING_TEXT).not.toContain("Zusammenarbeit");
     expect(FUNDING_TEXT).toContain("nicht die Stadt");
     expect(prompt).toContain("keine städtischen Mittel");
   });
@@ -30,7 +31,7 @@ describe("systemPrompt: Betreiber und Finanzierung", () => {
 describe("systemPrompt: eigene Seiten", () => {
   it("nennt die Seiten, auf die der Chat verlinken darf", () => {
     const prompt = systemPrompt("n1");
-    for (const path of ["/parken", "/essen-trinken", "/projekte", "/kosten", "/datenschutz"]) {
+    for (const path of ["/parken", "/essen-trinken", "/projekte", "/ueber", "/kosten", "/datenschutz"]) {
       expect(prompt).toContain(`](${path})`);
     }
   });

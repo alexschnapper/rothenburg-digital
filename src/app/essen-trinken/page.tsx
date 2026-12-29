@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 
+import DataNotice, { DataUnavailable } from "@/components/DataNotice";
 import ExternalLink from "@/components/ExternalLink";
 import PageShell, { CARD_GRID } from "@/components/PageShell";
 import FeedJsonLd from "@/components/FeedJsonLd";
 import OpenDataSources from "@/components/OpenDataSources";
+import StatusBadge, { byOpenStatus } from "@/components/OpeningStatus";
 import { restaurantFeed } from "@/lib/opendata/feeds";
-import { statusText, type OpenStatus } from "@/lib/opendata/openingHours";
+import type { OpenStatus } from "@/lib/opendata/openingHours";
 import {
   loadRestaurantData,
   restaurantStatus,
@@ -23,33 +25,6 @@ export const metadata: Metadata = {
 // von der Uhrzeit des Aufrufs ab.
 export const dynamic = "force-dynamic";
 
-/** Reihenfolge: erst geöffnet, dann „öffnet heute noch", dann der Rest. */
-const ORDER: Record<OpenStatus["state"] | "unknown", number> = {
-  open: 0,
-  "opens-later": 1,
-  holiday: 2,
-  "closed-today": 3,
-  unknown: 4,
-};
-
-function StatusBadge({ status }: { status: OpenStatus | null }) {
-  const open = status?.state === "open";
-  const label = status
-    ? statusText(status).replace(/^jetzt /, "Jetzt ").replace(/^heute /, "Heute ")
-    : "Öffnungszeiten nicht angegeben";
-  return (
-    <p
-      className={`w-fit rounded-full border px-3 py-0.5 text-xs font-semibold ${
-        open
-          ? "border-brand bg-brand text-white"
-          : "border-[color:var(--color-border)]"
-      }`}
-    >
-      {label}
-    </p>
-  );
-}
-
 function RestaurantCard({
   restaurant,
   status,
@@ -59,7 +34,7 @@ function RestaurantCard({
 }) {
   const kind = [...restaurant.types, ...restaurant.cuisine].join(" · ");
   return (
-    <li className="flex flex-col gap-3 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-muted)] p-4">
+    <li className="flex flex-col gap-3 rounded-card border border-[color:var(--color-border)] bg-[color:var(--color-muted)] p-card">
       <div className="flex flex-col gap-1">
         <h3 className="text-base font-bold leading-tight">{restaurant.name}</h3>
         {kind && <p className="text-sm text-muted">{kind}</p>}
@@ -86,7 +61,7 @@ function RestaurantCard({
       <div className="flex flex-wrap items-center gap-3 text-sm">
         <ExternalLink
           href={restaurant.mapUrl}
-          className="rounded-md bg-brand px-3 py-1.5 font-medium text-white underline-offset-2 hover:underline"
+          className="rounded-control bg-brand px-3 py-1.5 font-medium text-white underline-offset-2 hover:underline"
         >
           Auf der Karte zeigen
         </ExternalLink>
@@ -109,10 +84,7 @@ export default async function EssenTrinkenPage() {
 
   const entries = (data?.restaurants ?? [])
     .map((restaurant) => ({ restaurant, status: restaurantStatus(restaurant, now) }))
-    .sort(
-      (a, b) =>
-        ORDER[a.status?.state ?? "unknown"] - ORDER[b.status?.state ?? "unknown"],
-    );
+    .sort(byOpenStatus);
   const openCount = entries.filter((entry) => entry.status?.state === "open").length;
   const time = clock(berlinParts(now).minutes);
 
@@ -129,17 +101,9 @@ export default async function EssenTrinkenPage() {
       }
     >
       {!data ? (
-        <p
-          role="status"
-          className="max-w-3xl rounded-lg border border-[color:var(--color-border)] border-l-4 border-l-brand bg-[color:var(--color-muted)] px-4 py-3 text-sm"
-        >
-          Die Daten sind gerade nicht abrufbar. Bitte versuchen Sie es später
-          noch einmal oder informieren Sie sich auf{" "}
-          <ExternalLink href="https://www.rothenburg-tourismus.de">
-            rothenburg-tourismus.de
-          </ExternalLink>
-          .
-        </p>
+        <DataUnavailable />
+      ) : entries.length === 0 ? (
+        <DataNotice>In den offenen Daten ist derzeit kein Betrieb eingetragen.</DataNotice>
       ) : (
         <section aria-labelledby="betriebe-heading" className="flex flex-col gap-3">
           <h2 id="betriebe-heading" className="text-lg font-bold">
@@ -159,7 +123,7 @@ export default async function EssenTrinkenPage() {
 
       <section
         aria-labelledby="fehlt-heading"
-        className="flex max-w-3xl flex-col gap-2 rounded-lg border border-[color:var(--color-border)] px-4 py-3 text-sm"
+        className="flex max-w-3xl flex-col gap-2 rounded-card border border-[color:var(--color-border)] px-card py-stack text-sm"
       >
         <h2 id="fehlt-heading" className="text-base font-bold">
           Was hier (noch) fehlt

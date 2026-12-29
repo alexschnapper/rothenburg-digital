@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>rothenburg.digital – Offene Daten für Rothenburg ob der Tauber</title>
-  <meta name="description" content="rothenburg.digital – eine unabhängige Civic-Tech-Initiative: offene Daten für Rothenburg ob der Tauber, geprüft, ergänzt und anschlussfähig. Dazu offene LoRaWAN-Sensorik. Open Source (GPLv3), WCAG AAA, DSGVO-konform, ohne Tracking.">
+  <meta name="description" content="rothenburg.digital prüft die offenen Daten der Stadt Rothenburg ob der Tauber, bereitet sie auf und zeigt, wo noch Lücken sind. Eine unabhängige Civic-Tech-Initiative, Start im Frühjahr 2027.">
   <link rel="icon" type="image/svg+xml" href="rothenburg_digital.svg">
   
   <!-- Farben, Schrift und Größen wie in der App: Design-Tokens (#119) -->
@@ -35,7 +35,7 @@
     /* Tastatur-Sprunglink für Screenreader / WAVE */
     .skip-link {
       position: absolute;
-      top: -40px;
+      top: -100px;
       left: 0;
       background: var(--primary-bg);
       color: var(--primary-fg);
@@ -43,7 +43,7 @@
       z-index: 1000;
       text-decoration: none;
       font-weight: 700;
-      border-radius: 0 0 8px 0;
+      border-radius: 0 0 var(--radius-card) 0;
       transition: top 0.2s;
     }
     .skip-link:focus {
@@ -85,7 +85,7 @@
       text-transform: uppercase;
       letter-spacing: 0.05em;
       padding: 0.3rem 0.75rem;
-      border-radius: 9999px;
+      border-radius: var(--radius-pill);
       background: var(--border);
       color: var(--text);
       margin-bottom: 0.35rem;
@@ -111,60 +111,60 @@
       font-weight: 500;
     }
 
-    .grid {
-      display: grid;
-      gap: 1.25rem;
+    section {
       margin-bottom: 2.5rem;
+    }
+
+    h2 {
+      font-size: var(--text-xl);
+      line-height: 1.4;
+      margin-bottom: 0.75rem;
+    }
+
+    main p {
+      max-width: var(--measure);
+    }
+
+    main dl + p,
+    main ul + p {
+      margin-top: 1rem;
+    }
+
+    main a:not(.btn) {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Was läuft: Begriff und Erklärung, durch Linien getrennt */
+    .running {
+      border-top: 2px solid var(--border);
+    }
+
+    .running div {
+      border-bottom: 2px solid var(--border);
+      padding: 1rem 0;
+    }
+
+    .running dt {
+      font-weight: 700;
     }
 
     @media (min-width: 600px) {
-      .grid {
-        grid-template-columns: repeat(2, 1fr);
+      .running div {
+        display: grid;
+        grid-template-columns: 13rem 1fr;
+        gap: 1.5rem;
       }
     }
 
-    .card {
-      background-color: var(--card-bg);
-      border: 2px solid var(--border);
-      border-radius: 12px;
-      padding: 1.5rem;
+    /* Was geplant ist: einfache Liste */
+    .planned {
+      margin-top: 1rem;
+      padding-left: 1.25rem;
     }
 
-    .card h3 {
-      font-size: 1.15rem;
-      margin-bottom: 0.5rem;
-      color: var(--text);
-    }
-
-    .card p {
-      font-size: var(--text-sm);
-      color: var(--muted);
-    }
-
-    .banner {
-      background-color: var(--card-bg);
-      border: 2px solid var(--border);
-      border-left: 6px solid var(--primary);
-      border-radius: 8px;
-      padding: 1.25rem;
-      margin-bottom: 2.5rem;
-    }
-
-    .banner h2 {
-      font-size: 1.2rem;
-      margin-bottom: 0.35rem;
-      color: var(--text);
-    }
-
-    .section-title {
-      font-size: 1.35rem;
-      margin-bottom: 1rem;
-      color: var(--text);
-    }
-
-    .banner p {
-      font-size: 1rem;
-      color: var(--muted);
+    .planned li + li {
+      margin-top: 0.5rem;
     }
 
     .actions {
@@ -182,7 +182,7 @@
       font-size: 1rem;
       text-decoration: none;
       padding: 0.85rem 1.5rem;
-      border-radius: 8px;
+      border-radius: var(--radius-control);
       transition: background-color 0.2s, transform 0.1s;
       min-height: 48px;
     }
@@ -248,7 +248,7 @@
   <div class="container">
     <header role="banner">
       <div class="header-branding">
-        <img src="rothenburg_digital.svg" alt="Rothenburg.digital Wappen-Logo mit Stadttor und Signalpunkt" width="64" height="64" style="border-radius: 14px;">
+        <img src="rothenburg_digital.svg" alt="Rothenburg.digital Wappen-Logo mit Stadttor und Signalpunkt" width="64" height="64" style="border-radius: var(--radius-card);">
         <div>
           <span class="badge">In Entwicklung • Frühjahr 2027</span>
           <p class="claim">Offene Daten für Rothenburg ob der Tauber – geprüft, ergänzt, anschlussfähig.</p>
@@ -259,66 +259,53 @@
     </header>
 
     <main id="main-content">
-      <section class="banner" aria-labelledby="banner-heading">
-        <h2 id="banner-heading"><span aria-hidden="true">🛠️ </span>Was entsteht hier?</h2>
-        <p>Kein weiteres Insel-Portal: rothenburg.digital prüft die offenen Daten der Stadt regelmäßig auf Vollständigkeit, Aktualität und Lizenzen, macht die Befunde sichtbar und gibt die aufbereiteten Daten in offenen Formaten zurück, damit bestehende Systeme sie übernehmen können – etwa Land.Open.Data oder Knowledge Graphs. Wo Daten fehlen, erprobt rothenburg.digital offene LoRaWAN-Sensorik. 100&nbsp;% Open Source und gehostet auf Servern in Deutschland.</p>
+      <section aria-labelledby="worum-heading">
+        <h2 id="worum-heading">Worum es geht</h2>
+        <p>Die Stadt stellt 18 Datensätze offen ins Netz, zum Beispiel zu Parkplätzen, Restaurants, Sehenswürdigkeiten und Defibrillatoren. Damit daraus etwas Nützliches entstehen kann, müssen die Angaben stimmen. Hat das Geschäft noch dieselben Öffnungszeiten? Liegt der Punkt auf der Karte richtig? Fehlt eine Ladesäule?</p>
       </section>
 
-      <section aria-labelledby="features-heading">
-        <h2 id="features-heading" class="sr-only">Schwerpunkte</h2>
-        <div class="grid">
-          <article class="card">
-            <h3><span aria-hidden="true">📊 </span>Datenqualität</h3>
-            <p>Jede Woche eine automatische Prüfung aller offenen Datensätze der Stadt nach festen, öffentlichen Regeln – als sachliche Rückmeldung an die Datenhalter.</p>
-          </article>
-          <article class="card">
-            <h3><span aria-hidden="true">🔌 </span>Offener Daten-Feeder</h3>
-            <p>Geprüfte Orts- und Messdaten in offenen, standardisierten Formaten – als Zulieferung für Land.Open.Data, Knowledge Graphs und andere bestehende Systeme. 100&nbsp;% Open Source unter GNU GPLv3.</p>
-          </article>
-          <article class="card">
-            <h3><span aria-hidden="true">📡 </span>Urbane Sensorik &amp; Klima</h3>
-            <p>LoRaWAN-Messnetze für Bodenfeuchte und Stadtklima – offen über The Things Network, damit auch Bürger, Schulen und Gewerbe eigene Sensoren einbinden können.</p>
-          </article>
-          <article class="card">
-            <h3><span aria-hidden="true">♿ </span>Echte Inklusion</h3>
-            <p>WCAG AAA als Maßstab, Leichte Sprache und stufenfreie Wegeführung auf historischem Pflaster.</p>
-          </article>
-        </div>
+      <section aria-labelledby="laeuft-heading">
+        <h2 id="laeuft-heading">Was schon läuft</h2>
+        <dl class="running">
+          <div>
+            <dt>Wöchentliche Prüfung</dt>
+            <!-- Bericht auf `dev`: dort kommt er jede Woche an, auf `main` erst mit dem nächsten Release -->
+            <dd>Jeden Montag prüft ein Programm alle Datensätze nach festen Regeln. Das Ergebnis ist öffentlich: <a href="https://github.com/alexschnapper/rothenburg-digital/blob/dev/docs/datenqualitaet.md" target="_blank" rel="noopener noreferrer">zum aktuellen Bericht<span class="sr-only"> (öffnet in neuem Tab)</span></a></dd>
+          </div>
+          <div>
+            <dt>Aufbereitete Daten</dt>
+            <dd>Adressen, Öffnungszeiten und Koordinaten werden vereinheitlicht und in offenen Formaten bereitgestellt, damit andere sie übernehmen können.</dd>
+          </div>
+          <div>
+            <dt>Seiten für den Alltag</dt>
+            <dd>Parken, Essen, Einkaufen, Sehenswürdigkeiten und Notfallorte. Maßstab ist die strengste Stufe für Barrierefreiheit im Netz (WCAG AAA).</dd>
+          </div>
+        </dl>
+        <p>Diese Bereiche laufen in einer Vorschau und werden zum Start im Frühjahr 2027 hier freigeschaltet.</p>
       </section>
 
-      <section aria-labelledby="pilots-heading">
-        <h2 id="pilots-heading" class="section-title">Geplante Pilot-Stränge 2027</h2>
-        <div class="grid">
-          <article class="card">
-            <h3><span aria-hidden="true">🌳 </span>Baum-Sensorik</h3>
-            <p>Bodenfeuchte- und Temperatursensoren im Wurzelbereich ausgewählter Jungbäume machen Trockenstress sichtbar – als Grundlage für ein Gieß-Dashboard und gezieltere Bewässerungsfahrten.</p>
-          </article>
-          <article class="card">
-            <h3><span aria-hidden="true">🌡️ </span>Mikroklima &amp; Hitze-Hotspots</h3>
-            <p>DIY-Umweltsensoren vergleichen die enge, versiegelte Altstadt mit Kaltluftkorridoren wie Burggarten und Taubertal – Datenbasis für Hitzeschutz und eine spätere „Cool-Route“.</p>
-          </article>
-          <article class="card">
-            <h3><span aria-hidden="true">🅿️ </span>Test-Parkraumerfassung</h3>
-            <p>Prototypische Belegungserkennung ausgewählter Parkflächen vor der Stadtmauer, um Parksuchverkehr in den Gassen zu verringern – DSGVO-konform, ohne Kennzeichen-Speicherung.</p>
-          </article>
-          <article class="card">
-            <h3><span aria-hidden="true">📶 </span>Rückgrat: offenes LoRaWAN</h3>
-            <p>Noch gibt es keine Sensor-Infrastruktur. Erster Schritt sind ein bis zwei Outdoor-Gateways an erhöhten Punkten, eingebunden in The Things Network.</p>
-          </article>
-        </div>
+      <section aria-labelledby="geplant-heading">
+        <h2 id="geplant-heading">Was 2027 dazukommen soll</h2>
+        <p>Manches lässt sich nur messen. Deshalb sind Versuche mit Sensoren geplant:</p>
+        <ul class="planned">
+          <li>an jungen Stadtbäumen: Wann brauchen sie Wasser?</li>
+          <li>in der Altstadt: Wo staut sich im Sommer die Hitze?</li>
+          <li>auf Parkplätzen vor der Stadtmauer: Ist noch etwas frei? Ohne Kennzeichen zu speichern.</li>
+        </ul>
+        <p>Den Anfang macht ein offenes Funknetz (LoRaWAN), in das auch Schulen, Betriebe und Privatleute eigene Sensoren einbinden können.</p>
       </section>
 
-      <section class="banner" aria-labelledby="role-heading">
-        <h2 id="role-heading"><span aria-hidden="true">ℹ️ </span>Was rothenburg.digital nicht ist</h2>
-        <p>rothenburg.digital ist keine offizielle Tourismusseite und keine Konkurrenz zu rothenburg-tourismus.de. Als unabhängige Initiative testen wir neue, offene Schnittstellen und Datenformate (u.&nbsp;a. für Land.Open.Data), um Barrierearmut, Hitzeschutz und urbane Sensorik praxistauglich zu machen.</p>
+      <section aria-labelledby="offen-heading">
+        <h2 id="offen-heading">Unabhängig und offen</h2>
+        <p>rothenburg.digital ist kein Angebot der Stadt und keine Tourismusseite. Wer einen Besuch plant, ist auf <a href="https://www.rothenburg-tourismus.de/" target="_blank" rel="noopener noreferrer">rothenburg-tourismus.de<span class="sr-only"> (öffnet in neuem Tab)</span></a> richtig. Der Quellcode ist frei verfügbar, die Seite läuft auf Servern in Deutschland und verzichtet auf Tracking.</p>
       </section>
 
       <section class="actions" aria-label="Aktionen und weiterführende Links">
         <a href="https://github.com/alexschnapper/rothenburg-digital" class="btn btn-primary" target="_blank" rel="noopener noreferrer">
-          GitHub Repository &amp; Roadmap <span class="sr-only">(öffnet in neuem Tab)</span>
+          Quellcode und Planung auf GitHub <span class="sr-only">(öffnet in neuem Tab)</span>
         </a>
         <a href="https://github.com/alexschnapper/rothenburg-digital/issues" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">
-          Ideen &amp; Feedback einreichen <span class="sr-only">(öffnet in neuem Tab)</span>
+          Idee oder Hinweis schicken <span class="sr-only">(öffnet in neuem Tab)</span>
         </a>
       </section>
     </main>

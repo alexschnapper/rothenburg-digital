@@ -44,7 +44,7 @@ export function StatusBadge({ status }: { status: Traffic }) {
   const { icon, label, className } = TRAFFIC[status];
   return (
     <span
-      className={`inline-flex w-fit items-center gap-1.5 rounded-full border-2 px-3 py-0.5 text-xs font-bold ${className}`}
+      className={`inline-flex w-fit items-center gap-1.5 rounded-pill border-2 px-3 py-0.5 text-xs font-bold ${className}`}
     >
       <span aria-hidden="true">{icon}</span>
       {label}

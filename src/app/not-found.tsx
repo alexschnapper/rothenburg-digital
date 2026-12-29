@@ -26,7 +26,7 @@ export default async function NotFound() {
       {fact && (
         <aside
           aria-labelledby="fakt-heading"
-          className="flex flex-col gap-2 rounded-lg border border-[color:var(--color-border)] border-l-4 border-l-brand bg-[color:var(--color-muted)] px-4 py-3 text-sm"
+          className="flex flex-col gap-2 rounded-card border border-[color:var(--color-border)] border-l-4 border-l-brand bg-[color:var(--color-muted)] px-card py-stack text-sm"
         >
           <p id="fakt-heading" className="font-bold">
             {fact.kind === "event" ? "Heute los" : "Wussten Sie schon?"} – {fact.title}

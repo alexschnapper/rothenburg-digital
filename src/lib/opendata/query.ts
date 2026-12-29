@@ -1,3 +1,4 @@
+import { openStatus, opensOnDay, type Interval } from "@/lib/opendata/openingHours";
 import { berlinParts } from "@/lib/touristInfo";
 
 /**
@@ -77,4 +78,27 @@ export function askedWeekday(question: string, now: Date): number | null {
   if (/\b(morgen|tomorrow)\b/i.test(question)) return (today + 1) % 7;
   if (/\b(heute|today|tonight|heute abend)\b/i.test(question)) return today;
   return null;
+}
+
+/**
+ * Nennt die Frage den Eintrag beim Namen? Beide Texte normalisiert.
+ * `generic` sind Namensteile, die viele Einträge tragen.
+ */
+export function mentionsName(question: string, name: string, generic: Set<string>): boolean {
+  return name
+    .split(" ")
+    .some((word) => word.length >= 4 && !generic.has(word) && question.includes(word));
+}
+
+/** Punkte für passende Öffnungszeiten, wenn nach „jetzt" oder einem Tag gefragt ist. */
+export function openingScore(hours: Interval[] | null, question: string, now: Date): number {
+  if (!hours) return 0;
+  let score = 0;
+  if (asksForNow(question)) {
+    const state = openStatus(hours, now).state;
+    score += state === "open" ? 4 : state === "opens-later" ? 1 : -4;
+  }
+  const day = askedWeekday(question, now);
+  if (day !== null) score += opensOnDay(hours, day) ? 3 : -3;
+  return score;
 }

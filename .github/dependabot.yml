@@ -1,0 +1,47 @@
+# Hält die Abhängigkeiten aktuell (Issue #163). Dependabot öffnet dafür einmal
+# pro Woche Pull Requests nach `dev`, gemergt wird von Hand.
+#
+# - GitHub liest diese Datei nur aus `main`, sie greift also erst mit dem
+#   nächsten Release.
+# - Kleine Updates kommen gesammelt in einem PR, sonst wären es jede Woche
+#   viele einzelne. Große Versionssprünge fehlen absichtlich: Sie brauchen
+#   meist Anpassungen und werden bewusst geplant.
+# - `cooldown`: Neue Versionen erst nach einer Woche vorschlagen. Schadhafte
+#   Pakete fallen meist in den ersten Tagen auf.
+# - Bekannte Schwachstellen meldet GitHub getrennt davon und sofort
+#   („Dependabot alerts“ in den Repo-Einstellungen). Automatische
+#   Sicherheits-PRs bleiben aus, weil sie immer nach `main` gingen, vorbei an
+#   `dev` und `staging`. Siehe `docs/ENTWICKLUNG.md`, „Abhängigkeiten“.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: weekly
+      day: tuesday
+      time: "07:00"
+      timezone: Europe/Berlin
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      npm:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(ci)"
+    groups:
+      actions:
+        patterns: ["*"]

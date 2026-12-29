@@ -77,7 +77,7 @@ test.describe("Startseite", () => {
     await expect(page.getByText(/Aktive Module:/)).toBeVisible();
   });
 
-  test("Kacheln führen zu den Seiten aus offenen Daten", async ({ page }) => {
+  test("Links führen zu den Seiten aus offenen Daten", async ({ page }) => {
     await page.goto("/");
 
     const tiles = page.getByRole("navigation", { name: "Offene Daten" });
@@ -92,4 +92,29 @@ test.describe("Startseite", () => {
     // Rein darstellende Schwerpunkte sind ausgeblendet, bis es Seiten dazu gibt.
     await expect(page.getByText("Sensorik & Klima")).toHaveCount(0);
   });
+
+  test("Datenqualität steht vorn, mit den Zahlen aus dem Bericht (#163)", async ({ page }) => {
+    await page.goto("/");
+
+    const nav = page.getByRole("navigation", { name: "Offene Daten" });
+    await expect(nav.getByRole("link").first()).toHaveText("Datenqualität");
+
+    // Die drei Zahlen ergeben zusammen alle geprüften Datensätze.
+    const lead = nav.locator("> div");
+    const total = Number((await lead.innerText()).match(/alle (\d+) Datensätze/)?.[1]);
+    const counts = await lead.getByRole("listitem").allInnerTexts();
+    expect(counts).toHaveLength(3);
+    expect(counts.reduce((sum, text) => sum + parseInt(text, 10), 0)).toBe(total);
+
+    // Die ganze Fläche führt zum Bericht, nicht nur die Überschrift.
+    await lead.click({ position: { x: 10, y: 10 } });
+    await expect(page).toHaveURL(/\/daten$/);
+  });
+
+  for (const path of ["/", "/parken", "/sehenswuerdigkeiten"]) {
+    test(`${path} kommt ohne Emojis als Icons aus (#163)`, async ({ page }) => {
+      await page.goto(path);
+      expect(await page.locator("body").innerText()).not.toMatch(/\p{Emoji_Presentation}/u);
+    });
+  }
 });

@@ -30,6 +30,7 @@ describe("proxy", () => {
     expect(rewriteTarget("/daten/katalog.jsonld")).toBe(HIDDEN_PATH);
     expect(rewriteTarget("/parken")).toBe(HIDDEN_PATH);
     expect(rewriteTarget("/projekte")).toBe(HIDDEN_PATH);
+    expect(rewriteTarget("/ueber")).toBe(HIDDEN_PATH);
   });
 
   it("hat keine Route unter dem Ziel für verborgene Seiten", () => {

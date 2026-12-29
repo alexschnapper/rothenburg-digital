@@ -35,7 +35,7 @@ export function QualityMatrix({ datasets, columns, filter, total }: Props) {
       role="region"
       aria-labelledby="matrix-caption"
       tabIndex={0}
-      className="overflow-x-auto rounded-lg border border-[color:var(--color-border)] print:overflow-visible print:border-0"
+      className="overflow-x-auto rounded-card border border-[color:var(--color-border)] print:overflow-visible print:border-0"
     >
       <table className="w-full border-collapse text-sm">
         <caption id="matrix-caption" className="sr-only">
@@ -95,7 +95,7 @@ export function QualityMatrix({ datasets, columns, filter, total }: Props) {
                     <td key={column.rule} className="border-l border-[color:var(--color-border)] p-1 text-center">
                       <a
                         href={`#${findingAnchor(dataset.id, finding.rule)}`}
-                        className={`inline-flex min-h-8 min-w-11 items-center justify-center gap-1 rounded border-2 px-1.5 font-bold ${mark.className}`}
+                        className={`inline-flex min-h-8 min-w-11 items-center justify-center gap-1 rounded-control border-2 px-1.5 font-bold ${mark.className}`}
                       >
                         <span aria-hidden="true">{mark.icon}</span>
                         <span aria-hidden="true">{finding.count > 0 && finding.rule !== "referenz" ? finding.count : ""}</span>
@@ -143,7 +143,7 @@ export function RuleList({ columns, filter, total }: Omit<Props, "datasets">) {
           <li key={column.rule} className="flex items-center gap-2">
             <span
               aria-hidden="true"
-              className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded border-2 font-bold ${mark.className}`}
+              className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-control border-2 font-bold ${mark.className}`}
             >
               {mark.icon}
             </span>

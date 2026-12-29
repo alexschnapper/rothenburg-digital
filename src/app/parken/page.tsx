@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import DataNotice, { DataUnavailable } from "@/components/DataNotice";
 import ExternalLink from "@/components/ExternalLink";
 import PageShell, { CARD_GRID_HALF, SIDE_BY_SIDE } from "@/components/PageShell";
 import FeedJsonLd from "@/components/FeedJsonLd";
@@ -25,15 +26,15 @@ export const dynamic = "force-dynamic";
 
 function PlaceCard({ place }: { place: Place }) {
   return (
-    <li className="flex flex-col gap-3 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-muted)] p-4">
+    <li className="flex flex-col gap-3 rounded-card border border-[color:var(--color-border)] bg-[color:var(--color-muted)] p-card">
       <div className="flex items-start gap-3">
         <span
           aria-hidden="true"
-          className="flex h-11 min-w-11 shrink-0 items-center justify-center rounded-lg bg-brand px-2 text-lg font-extrabold text-white"
+          className="flex h-11 min-w-11 shrink-0 items-center justify-center rounded-card bg-brand px-2 text-lg font-extrabold text-white"
         >
           {/^P\d+$/.test(place.label) ? place.label : "P"}
         </span>
-        <div className="flex flex-col gap-1">
+        <div className="flex min-w-0 flex-col gap-1">
           <h3 className="text-base font-bold leading-tight">
             {place.label !== place.name ? (
               <>
@@ -52,8 +53,8 @@ function PlaceCard({ place }: { place: Place }) {
       </div>
 
       {place.camper && (
-        <p className="w-fit rounded-full border border-[color:var(--color-border)] px-3 py-0.5 text-xs font-medium">
-          🚐 Auch für Wohnmobile
+        <p className="w-fit rounded-pill border border-[color:var(--color-border)] px-3 py-0.5 text-xs font-medium">
+          Auch für Wohnmobile
         </p>
       )}
 
@@ -77,7 +78,7 @@ function PlaceCard({ place }: { place: Place }) {
       <div className="flex flex-wrap gap-3 text-sm">
         <ExternalLink
           href={place.mapUrl}
-          className="rounded-md bg-brand px-3 py-1.5 font-medium text-white underline-offset-2 hover:underline"
+          className="rounded-control bg-brand px-3 py-1.5 font-medium text-white underline-offset-2 hover:underline"
         >
           Auf der Karte zeigen
         </ExternalLink>
@@ -106,38 +107,34 @@ export default async function ParkenPage() {
       }
     >
       {!data ? (
-        <p
-          role="status"
-          className="max-w-3xl rounded-lg border border-[color:var(--color-border)] border-l-4 border-l-brand bg-[color:var(--color-muted)] px-4 py-3 text-sm"
-        >
-          Die Daten sind gerade nicht abrufbar. Bitte versuchen Sie es später
-          noch einmal oder informieren Sie sich auf{" "}
-          <ExternalLink href="https://www.rothenburg.de">
-            rothenburg.de
-          </ExternalLink>
-          .
-        </p>
+        <DataUnavailable site="rothenburg.de" />
       ) : (
         <div className={SIDE_BY_SIDE}>
           <section aria-labelledby="parken-heading" className="flex flex-col gap-3">
             <h2 id="parken-heading" className="text-lg font-bold">
-              Parkplätze ({data.parking.length})
+              Parkplätze{data.parking.length > 0 && ` (${data.parking.length})`}
             </h2>
             <p className="max-w-3xl text-sm text-muted">
               Die Parkplätze P1 bis P5 liegen außerhalb der Stadtmauer, von
               dort gehen Sie zu Fuß in die Altstadt. Der Schrannenplatz liegt
               innerhalb der Mauer.
             </p>
-            <ul className={CARD_GRID_HALF}>
-              {data.parking.map((place) => (
-                <PlaceCard key={place.id} place={place} />
-              ))}
-            </ul>
+            {data.parking.length > 0 ? (
+              <ul className={CARD_GRID_HALF}>
+                {data.parking.map((place) => (
+                  <PlaceCard key={place.id} place={place} />
+                ))}
+              </ul>
+            ) : data.missing === "parking" ? (
+              <DataUnavailable what="Die Parkplätze" site="rothenburg.de" />
+            ) : (
+              <DataNotice>In den offenen Daten ist derzeit kein Parkplatz eingetragen.</DataNotice>
+            )}
           </section>
 
           <section aria-labelledby="laden-heading" className="flex flex-col gap-3">
             <h2 id="laden-heading" className="text-lg font-bold">
-              E-Ladesäulen ({data.charging.length})
+              E-Ladesäulen{data.charging.length > 0 && ` (${data.charging.length})`}
             </h2>
             {data.charging.length > 0 ? (
               <ul className={CARD_GRID_HALF}>
@@ -145,12 +142,15 @@ export default async function ParkenPage() {
                   <PlaceCard key={place.id} place={place} />
                 ))}
               </ul>
+            ) : data.missing === "charging" ? (
+              <DataNotice>
+                Die Ladesäulen sind gerade nicht abrufbar. Bitte versuchen Sie es
+                später noch einmal.
+              </DataNotice>
             ) : (
-              <p className="max-w-3xl text-sm">
-                In den offenen Daten ist derzeit keine Ladesäule eingetragen.
-              </p>
+              <DataNotice>In den offenen Daten ist derzeit keine Ladesäule eingetragen.</DataNotice>
             )}
-            <p className="max-w-3xl rounded-lg border border-[color:var(--color-border)] border-l-4 border-l-brand bg-[color:var(--color-muted)] px-4 py-3 text-sm">
+            <p className="max-w-3xl rounded-card border border-[color:var(--color-border)] border-l-4 border-l-brand bg-[color:var(--color-muted)] px-card py-stack text-sm">
               Diese Liste ist nicht vollständig. Alle Ladesäulen, auch auf
               den Parkplätzen und bei Übernachtungsbetrieben, stehen in der{" "}
               <ExternalLink href={CHARGING_OVERVIEW_URL}>
@@ -165,7 +165,7 @@ export default async function ParkenPage() {
 
       <section
         aria-labelledby="eauto-heading"
-        className="flex max-w-3xl flex-col gap-2 rounded-lg border border-[color:var(--color-border)] px-4 py-3 text-sm"
+        className="flex max-w-3xl flex-col gap-2 rounded-card border border-[color:var(--color-border)] px-card py-stack text-sm"
       >
         <h2 id="eauto-heading" className="text-base font-bold">
           Parken mit dem E-Auto
@@ -189,7 +189,7 @@ export default async function ParkenPage() {
 
       <section
         aria-labelledby="fehlt-heading"
-        className="flex max-w-3xl flex-col gap-2 rounded-lg border border-[color:var(--color-border)] px-4 py-3 text-sm"
+        className="flex max-w-3xl flex-col gap-2 rounded-card border border-[color:var(--color-border)] px-card py-stack text-sm"
       >
         <h2 id="fehlt-heading" className="text-base font-bold">
           Was hier (noch) fehlt

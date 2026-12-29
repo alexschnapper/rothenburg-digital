@@ -5,7 +5,9 @@ import ExternalLink from "@/components/ExternalLink";
 import PageShell, { PROSE } from "@/components/PageShell";
 import { flags } from "@/lib/flags";
 import { chatEnabled } from "@/lib/landing";
-import { LlmConfigError, llmConfig } from "@/lib/llm/provider";
+import { llmConfigOrNull } from "@/lib/llm/provider";
+import { germanDate } from "@/lib/opendata/common";
+import { chartData, report } from "@/lib/opendata/reportFiles";
 import { INTRO, TAGLINE } from "@/lib/site";
 import { WEBCAM_URL } from "@/lib/webcam";
 
@@ -16,63 +18,95 @@ import { WEBCAM_URL } from "@/lib/webcam";
 // neuen benutzt. `force-dynamic` erzwingt Server-Rendering pro Anfrage.
 export const dynamic = "force-dynamic";
 
-/**
- * Anbieter und Verarbeitungsort für den Datenschutzhinweis (#18).
- *
- * Aus `llmConfig()` statt fest im Text: nach einem Providerwechsel (#12,
- * `LLM_PROVIDER`) ändert sich die Aussage automatisch mit, ohne dass hier
- * etwas angepasst werden muss. Ein Konfigurationsfehler soll die Seite nicht
- * zum Absturz bringen — `/api/chat` meldet ihn ohnehin beim ersten
- * Chat-Versuch.
- */
-function providerNotice(): { label: string; dataRegion: string } | null {
-  try {
-    const llm = llmConfig();
-    return { label: llm.label, dataRegion: llm.dataRegion };
-  } catch (error) {
-    if (!(error instanceof LlmConfigError)) throw error;
-    return null;
-  }
-}
+/** Bereiche mit eigener Seite (#44), dazu die Webcam der Stadt (#71). */
+const AREAS: { href: string; label: string; hint: string; external?: boolean }[] = [
+  {
+    href: "/parken",
+    label: "Parken & E-Laden",
+    hint: "Parkplätze und Ladesäulen auf einen Blick",
+  },
+  {
+    href: "/essen-trinken",
+    label: "Essen & Trinken",
+    hint: "Restaurants und Cafés – wer gerade geöffnet hat",
+  },
+  {
+    href: "/einkaufen",
+    label: "Einkaufen",
+    hint: "Geschäfte, Souvenirs und Regionales",
+  },
+  {
+    href: "/sehenswuerdigkeiten",
+    label: "Sehenswürdigkeiten",
+    hint: "Türme, Tore, Plätze und Museen",
+  },
+  {
+    href: "/notfall-hitze",
+    label: "Notfall & Hitze",
+    hint: "Defibrillatoren, Trinkbrunnen, kühle Orte",
+  },
+  {
+    href: WEBCAM_URL,
+    label: "Webcam Marktplatz",
+    hint: "Aktuelles Bild der Stadt, auf rothenburg.de",
+    external: true,
+  },
+];
 
 /**
- * Kachel zu einer Seite aus den offenen Daten der Stadt (#44).
- *
- * Ersetzt die rein darstellenden Schwerpunkt-Kacheln (Inklusion, Sensorik &
- * Klima, Open Data aus #24): Hier stehen nur Bereiche, hinter denen schon
- * etwas Nutzbares liegt. Die Schwerpunkte bleiben auf der Teaserseite
- * (public/teaser.html) und kommen zurück, sobald es dazu eigene Seiten gibt.
- * Ohne Icon-Library, das Emoji ist nur Schmuck (`aria-hidden`).
+ * Die Datenqualität steht vorn und größer als die übrigen Bereiche (#163):
+ * Die Prüfung ist der Kern des Projekts. Die Zahlen kommen aus dem
+ * eingecheckten Bericht (#80), also ohne Live-Abruf. Die ganze Fläche ist
+ * anklickbar (`after:inset-0`), vorgelesen wird als Link nur die Überschrift.
  */
-function DataTile({
-  href,
-  icon,
-  label,
-  hint,
-  external = false,
-}: {
-  href: string;
-  icon: string;
-  label: string;
-  hint: string;
-  /** Fremde Seite (z. B. die Webcam der Stadt, #71): öffnet in neuem Tab. */
-  external?: boolean;
-}) {
+function QualityLead() {
+  const { today, date } = chartData();
+  const counts = [
+    { count: today.rot, label: "mit Fehlern" },
+    { count: today.gelb, label: "mit Warnungen" },
+    { count: today.gruen, label: "in Ordnung" },
+  ];
+  return (
+    <div className="relative flex flex-col gap-4 rounded-card border-2 border-[color:var(--color-brand-text)] bg-[color:var(--color-muted)] p-card sm:p-6">
+      <h3 className="text-xl font-extrabold sm:text-2xl">
+        <Link
+          href="/daten"
+          className="underline decoration-2 underline-offset-4 after:absolute after:inset-0 hover:text-brand"
+        >
+          Datenqualität
+        </Link>
+      </h3>
+      <p className="text-sm sm:text-base">
+        Wie gut sind die offenen Daten? Jede Woche werden alle{" "}
+        {report.datasets.length} Datensätze der Stadt automatisch geprüft.
+      </p>
+      <ul className="flex flex-wrap gap-x-5 gap-y-3 sm:gap-x-8">
+        {counts.map(({ count, label }) => (
+          <li key={label} className="flex flex-col">
+            <span className="text-3xl font-extrabold text-brand">{count}</span>{" "}
+            <span className="text-sm">{label}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="text-xs text-muted">Stand: {germanDate(date)}</p>
+    </div>
+  );
+}
+
+/** Zeile zu einem Bereich: Name und Erklärung, durch Linien getrennt wie im Teaser (#163). */
+function AreaRow({ href, label, hint, external }: (typeof AREAS)[number]) {
   const className =
-    "flex h-full items-center gap-3 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-muted)] px-4 py-3 transition-colors hover:border-brand";
+    "group grid gap-x-6 px-2 py-3 hover:bg-[color:var(--color-muted)] sm:grid-cols-[13rem_minmax(0,1fr)] sm:items-baseline";
   const content = (
     <>
-      <span aria-hidden="true" className="text-2xl">
-        {icon}
-      </span>
-      <span className="flex flex-col">
-        <span className="text-sm font-bold sm:text-base">{label}</span>
-        <span className="text-xs text-muted sm:text-sm">{hint}</span>
-      </span>
+      <span className="text-sm font-bold underline underline-offset-4 group-hover:text-brand sm:text-base">
+        {label}
+      </span>{" "}
+      <span className="text-sm text-muted">{hint}</span>
     </>
   );
   return (
-    <li>
+    <li className="border-b border-[color:var(--color-border)]">
       {external ? (
         <ExternalLink href={href} className={className}>
           {content}
@@ -99,7 +133,7 @@ function PrivacyNotice({
   provider: { label: string; dataRegion: string } | null;
 }) {
   return (
-    <p className="rounded-lg border border-[color:var(--color-border)] border-l-4 border-l-brand bg-[color:var(--color-muted)] px-4 py-3 text-sm">
+    <p className="rounded-card border border-[color:var(--color-border)] border-l-4 border-l-brand bg-[color:var(--color-muted)] px-card py-stack text-sm">
       {provider ? (
         <>
           Ihre Eingaben werden zur Beantwortung an {provider.label} übermittelt
@@ -133,7 +167,7 @@ export default function HomePage() {
               alt="Rothenburg.digital Wappen-Logo mit Stadttor und Signalpunkt"
               width={56}
               height={56}
-              className="h-14 w-14 shrink-0 rounded-xl"
+              className="h-14 w-14 shrink-0 rounded-card"
             />
             <div>
               <p className="text-xs font-bold uppercase tracking-wide text-brand">
@@ -145,7 +179,12 @@ export default function HomePage() {
             </div>
           </div>
           <p className="text-base font-bold text-brand sm:text-lg">{TAGLINE}</p>
-          <p className="text-sm text-muted sm:text-base">{INTRO}</p>
+          <p className="text-sm text-muted sm:text-base">
+            {INTRO}{" "}
+            <Link href="/ueber" className="underline">
+              Mehr über das Projekt
+            </Link>
+          </p>
         </header>
       }
       footer={
@@ -162,52 +201,16 @@ export default function HomePage() {
         <h2 id="daten-heading" className="text-lg font-bold">
           Offene Daten der Stadt
         </h2>
-        {/* Seiten aus den offenen Daten der Stadt (Issue #44: #6, #27, #61, #62), dazu die Webcam der Stadt (#71). Die Datenqualität (#80) steht vorn. */}
-        <nav aria-label="Offene Daten">
-          <ul className="grid gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3 2xl:grid-cols-4">
-            <DataTile
-              href="/daten"
-              icon="📊"
-              label="Datenqualität"
-              hint="Wie gut sind die offenen Daten? Wöchentlich geprüft"
-            />
-            <DataTile
-              href="/parken"
-              icon="🅿️"
-              label="Parken & E-Laden"
-              hint="Parkplätze und Ladesäulen auf einen Blick"
-            />
-            <DataTile
-              href="/essen-trinken"
-              icon="🍽️"
-              label="Essen & Trinken"
-              hint="Restaurants und Cafés – wer gerade geöffnet hat"
-            />
-            <DataTile
-              href="/einkaufen"
-              icon="🛍️"
-              label="Einkaufen"
-              hint="Geschäfte, Souvenirs und Regionales"
-            />
-            <DataTile
-              href="/sehenswuerdigkeiten"
-              icon="🏰"
-              label="Sehenswürdigkeiten"
-              hint="Türme, Tore, Plätze und Museen"
-            />
-            <DataTile
-              href="/notfall-hitze"
-              icon="🩺"
-              label="Notfall & Hitze"
-              hint="Defibrillatoren, Trinkbrunnen, kühle Orte"
-            />
-            <DataTile
-              href={WEBCAM_URL}
-              icon="📷"
-              label="Webcam Marktplatz"
-              hint="Aktuelles Bild der Stadt, auf rothenburg.de"
-              external
-            />
+        {/* Datenqualität (#80) zuerst, daneben bzw. darunter die Seiten für den Alltag. */}
+        <nav
+          aria-label="Offene Daten"
+          className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-10"
+        >
+          <QualityLead />
+          <ul className="border-t border-[color:var(--color-border)]">
+            {AREAS.map((area) => (
+              <AreaRow key={area.href} {...area} />
+            ))}
           </ul>
         </nav>
         <p className="text-sm">
@@ -229,12 +232,9 @@ export default function HomePage() {
               also nicht verloren. */}
           <details
             id="chat"
-            className="group max-w-3xl rounded-lg border border-[color:var(--color-border)] open:border-brand"
+            className="group max-w-3xl rounded-card border border-[color:var(--color-border)] open:border-brand"
           >
-            <summary className="flex cursor-pointer list-none items-center gap-3 rounded-lg px-4 py-3 hover:bg-[color:var(--color-muted)] [&::-webkit-details-marker]:hidden">
-              <span aria-hidden="true" className="text-2xl">
-                💬
-              </span>
+            <summary className="flex cursor-pointer list-none items-center gap-3 rounded-card px-card py-stack hover:bg-[color:var(--color-muted)] [&::-webkit-details-marker]:hidden">
               <span className="flex flex-1 flex-col">
                 <span className="text-sm font-bold sm:text-base">
                   Demonstrator: Fragen an die offenen Daten
@@ -252,7 +252,7 @@ export default function HomePage() {
               </span>
             </summary>
             <div className="flex flex-col gap-4 px-4 pb-4">
-              <PrivacyNotice provider={providerNotice()} />
+              <PrivacyNotice provider={llmConfigOrNull()} />
               <Chat />
             </div>
           </details>

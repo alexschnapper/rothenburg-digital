@@ -88,9 +88,10 @@ Der Umschalter liegt in `src/lib/landing.ts`, der Rewrite in `src/proxy.ts`.
 Warum das existiert und welche Umgebung was setzt: siehe
 [`DEPLOYMENT.md`](./DEPLOYMENT.md#startseite-pro-umgebung).
 
-**Aufbau des Portals (#82):** Oben stehen die offenen Daten (Kacheln, die
-Datenqualität vorn), darunter der Chat als eingeklappter Demonstrator
-(`<details id="chat">`). Das gilt für alle Umgebungen gleich, damit dev zeigt,
+**Aufbau des Portals (#82):** Oben stehen die offenen Daten: die
+Datenqualität hervorgehoben mit den Zahlen aus dem Bericht, daneben die
+Bereiche als Liste, ohne Emojis als Icons (#163). Darunter folgt der Chat als
+eingeklappter Demonstrator (`<details id="chat">`). Das gilt für alle Umgebungen gleich, damit dev zeigt,
 was später auf staging steht. Der Teaser (`public/teaser.html`, Prod) stellt
 ebenfalls die Daten vorn, verlinkt `/daten` aber bewusst noch nicht.
 
@@ -178,6 +179,7 @@ src/
 │   ├── essen-trinken/page.tsx # Gastronomie mit Öffnungsstatus (#27)
 │   ├── sehenswuerdigkeiten/page.tsx # Sehenswürdigkeiten (#44)
 │   ├── projekte/page.tsx    # Projektübersicht aus lib/projects.ts (#162)
+│   ├── ueber/page.tsx       # Über das Projekt (#183)
 │   ├── kosten/page.tsx      # öffentliche Kostenübersicht (#48)
 │   ├── not-found.tsx        # 404 mit Fakt zum Tag (#54)
 │   ├── error.tsx            # 500, global-error.tsx als Rückfallebene
@@ -477,6 +479,44 @@ Node-App auf Prod nimmt dieser Merge die Seite offline. Der Branch-Schutz
 verhindert das **nicht** — er blockiert nur direkte Pushes, nicht das Mergen
 eines PRs.
 
+## Arbeiten mit Claude Code (#147)
+
+Die Skills liegen unter `.claude/skills/`. Der übliche Weg für ein Issue:
+
+1. `/issue <nr>` legt den Branch an, setzt um, prüft und hält vor dem Commit an.
+2. `/abschluss` committet nach der Freigabe, pusht nach OK und öffnet den PR
+   nach `dev`.
+
+Für größere oder noch unklare Themen gibt es davor eine freiwillige Vorstufe
+aus [Flow](https://github.com/tobias-walle/flow):
+
+- `/brainstorm` klärt das Thema in Fragen und Antworten.
+- `/create-design` hält die Entscheidungen in einer `design.md` fest.
+- `/create-tasks` teilt die Arbeit bei Bedarf in einzeln prüfbare Aufgaben.
+
+`be-visual` (Diagramme) und `changes-folder` (Ablage) helfen dabei. Entwürfe
+und Aufgaben landen in `.agents/changes/` und bleiben lokal. Was dauerhaft
+gelten soll, gehört ins Issue oder in die Doku.
+
+`implement-tasks` aus Flow ist nicht übernommen: Der Skill kennt weder den Halt
+zur localhost-Prüfung noch den sparsamen Umgang mit dem Red-Team. Quelle, Stand
+und MIT-Lizenz stehen in [`.claude/skills/FLOW.md`](../.claude/skills/FLOW.md).
+
+## Abhängigkeiten
+
+- **Schwachstellen:** GitHub meldet bekannte Lücken sofort („Dependabot
+  alerts“, Repo-Einstellungen → Security). Dann zügig handeln: Branch von
+  `dev`, `npm audit` und `npm audit fix`, alle Prüfungen, danach über `staging`
+  nach `main`.
+- **Laufende Updates:** Dependabot öffnet dienstags einen gesammelten PR nach
+  `dev`, für GitHub Actions einmal im Monat (`.github/dependabot.yml`). Vor dem
+  Merge muss `verify` grün sein. Bei Next.js, React oder dem AI SDK zusätzlich
+  kurz auf dev nachsehen.
+- **Große Versionssprünge** (z. B. Tailwind 4, ESLint 10) schlägt Dependabot
+  nicht vor. Sie bekommen ein eigenes Issue.
+- **Keine automatischen Sicherheits-PRs:** Sie gingen immer nach `main`, vorbei
+  an `dev` und `staging`.
+
 ## Barrierefreiheit
 
 - `lang="de"`, semantisches HTML (`main`, `header`, `article`, `form`)
@@ -489,7 +529,7 @@ eines PRs.
   Der Rahmen ist auf dem Desktop breit (`max-w-screen-2xl`), Fließtext,
   Infokästen und Kopf bleiben mit `PROSE` (`max-w-3xl`) bei höchstens etwa
   80 Zeichen pro Zeile (WCAG 1.4.8). Breit werden nur Kartenlisten
-  (`CARD_GRID`: 1, ab `sm` 2, ab `xl` 3 Spalten), Kacheln und Tabellen; zwei
+  (`CARD_GRID`: 1, ab `sm` 2, ab `xl` 3 Spalten), die Startseite und Tabellen; zwei
   Bereiche nebeneinander mit `SIDE_BY_SIDE` (Parken | E-Laden,
   Defibrillatoren | Hitze, Tage | Monate auf `/kosten`). Raster immer mit
   `grid-cols-1` statt impliziter Spalte, sonst schiebt ein langes Wort (URL)
@@ -516,6 +556,13 @@ eines PRs.
 - **Größen:** `text-sm` ist 16 px und damit die kleinste Größe für
   Fließtext; `text-xs` (14 px) nur für kurze Beschriftungen wie Abzeichen
   oder die Fußzeile. Absätze höchstens `--measure` (75 Zeichen) breit.
+- **Radien nach Aufgabe:** `rounded-control` (Knöpfe, Eingabefelder, Marken),
+  `rounded-card` (Karten, Kästen), `rounded-pill` (runde Etiketten). Die
+  Tailwind-Stufen wie `rounded-lg` gibt es bewusst nicht mehr, sie bleiben
+  ohne Wirkung (#163).
+- **Feste Abstände:** `gap-section` zwischen Abschnitten, `p-card` in Karten,
+  `px-card py-stack` in Hinweiskästen, `gap-stack` zwischen Karten. Für alles
+  Übrige gelten die normalen Tailwind-Stufen.
 - **Gedämpfter Text** mit `text-muted`, nie mit `opacity-*`: Transparenz
   senkt den Kontrast unbemerkt unter 7:1. `disabled:opacity-50` an
   Bedienelementen bleibt erlaubt, deaktivierte Elemente sind von der
@@ -542,36 +589,25 @@ dem Merge von `main` ins Repository (Issue #19). Das SVG ist gleichzeitig das
 Logo in der `README.md`.
 
 Beide liegen in `public/`, und das ist Bedingung, nicht Geschmack: die
-Teaser-Seite verweist **relativ** auf `rothenburg_digital.svg`. Liegt das SVG
-im Wurzelverzeichnis, funktioniert es nur so lange, wie nginx die Datei selbst
-ausliefert — sobald die App die Seite ausliefert, wären Logo und Favicon 404.
+Teaser-Seite verweist **relativ** auf `rothenburg_digital.svg`. Außerhalb von
+`public/` wären Logo und Favicon 404.
 
 > **Achtung, teuer gelernt:** Die Datei lag zuerst als `index.html` im
 > Wurzelverzeichnis — und **nginx hat sie auf dev ausgeliefert, statt die App
-> zu starten**. Bei Plesk zeigt der Document Root auf das App-Verzeichnis, und
-> nginx bedient vorhandene Dateien selbst, bevor Passenger überhaupt gefragt
-> wird. Auf localhost fällt das nicht auf, weil dort kein nginx davorsteht:
-> `next dev` beantwortet `/` immer aus `src/app/page.tsx`.
+> zu starten**. nginx bedient vorhandene Dateien im Document Root selbst, bevor
+> Passenger überhaupt gefragt wird. Auf localhost fällt das nicht auf, weil dort
+> kein nginx davorsteht: `next dev` beantwortet `/` immer aus `src/app/page.tsx`.
 >
-> Daraus zwei Regeln:
+> Seit 29.12.2026 zeigt der Document Root auf allen Umgebungen auf `public/`
+> statt auf das App-Verzeichnis (#163, siehe
+> [`DEPLOYMENT.md`](./DEPLOYMENT.md#server-vps-mit-plesk)). Daraus drei Regeln:
 >
-> 1. **Keine `index.html` (und generell keine ausliefernden Dateien) im
->    Wurzelverzeichnis.** Statisches gehört nach `public/`, von wo Next es
->    ausliefert.
-> 2. **Verhalten auf dev prüfen, nicht nur auf localhost.** Alles, was den
+> 1. **Keine `index.html` in `public/`.** Sie würde die App verdecken.
+> 2. **`public/` ist öffentlich.** Alles darin ist direkt abrufbar, alles
+>    außerhalb nur über die App.
+> 3. **Verhalten auf dev prüfen, nicht nur auf localhost.** Alles, was den
 >    Webserver betrifft — Doc-Root, Header, Weiterleitungen —, ist auf
 >    localhost unsichtbar.
->
-> Offene Frage dazu: welche weiteren Dateien im Wurzelverzeichnis nginx
-> ausliefert (`package.json`, `README.md`, `.env.example` …) und ob Dotfiles
-> zuverlässig gesperrt sind. Auf dev läuft der Test ins Basic-Auth (401) und
-> sagt damit nichts aus — mit Zugangsdaten oder gegen die öffentliche Domain
-> prüfen:
->
-> ```bash
-> curl -I -u USER:PASS https://dev.rothenburg.digital/package.json
-> curl -I https://rothenburg.digital/package.json
-> ```
 
 > **Kein Ordner `public/icons/` (#89).** Apache hat unter Plesk den
 > Standard-Alias `Alias /icons/ "/usr/share/apache2/icons/"` für seine
