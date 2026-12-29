@@ -1,3 +1,4 @@
+import { berlinDay } from "@/lib/berlinDay";
 import { loadDataset } from "@/lib/opendata/bydata";
 import { osmUrl } from "@/lib/opendata/common";
 import { SIGHTS_DATASET } from "@/lib/opendata/sights";
@@ -28,9 +29,6 @@ export type DailyFact = {
 
 type Item = Record<string, unknown>;
 
-/** Kalendertag in deutscher Zeit, z. B. `2026-11-04`. */
-const berlinDay = (date: Date) =>
-  date.toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
 const str = (value: unknown) =>
   typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "";
 

@@ -5,8 +5,9 @@ import ExternalLink from "@/components/ExternalLink";
 import PageShell, { CARD_GRID } from "@/components/PageShell";
 import FeedJsonLd from "@/components/FeedJsonLd";
 import OpenDataSources from "@/components/OpenDataSources";
+import StatusBadge, { byOpenStatus } from "@/components/OpeningStatus";
 import { restaurantFeed } from "@/lib/opendata/feeds";
-import { statusText, type OpenStatus } from "@/lib/opendata/openingHours";
+import type { OpenStatus } from "@/lib/opendata/openingHours";
 import {
   loadRestaurantData,
   restaurantStatus,
@@ -23,33 +24,6 @@ export const metadata: Metadata = {
 // Wie /parken: Daten zur Laufzeit von bydata, und der Öffnungsstatus hängt
 // von der Uhrzeit des Aufrufs ab.
 export const dynamic = "force-dynamic";
-
-/** Reihenfolge: erst geöffnet, dann „öffnet heute noch", dann der Rest. */
-const ORDER: Record<OpenStatus["state"] | "unknown", number> = {
-  open: 0,
-  "opens-later": 1,
-  holiday: 2,
-  "closed-today": 3,
-  unknown: 4,
-};
-
-function StatusBadge({ status }: { status: OpenStatus | null }) {
-  const open = status?.state === "open";
-  const label = status
-    ? statusText(status).replace(/^jetzt /, "Jetzt ").replace(/^heute /, "Heute ")
-    : "Öffnungszeiten nicht angegeben";
-  return (
-    <p
-      className={`w-fit rounded-full border px-3 py-0.5 text-xs font-semibold ${
-        open
-          ? "border-brand bg-brand text-white"
-          : "border-[color:var(--color-border)]"
-      }`}
-    >
-      {label}
-    </p>
-  );
-}
 
 function RestaurantCard({
   restaurant,
@@ -110,10 +84,7 @@ export default async function EssenTrinkenPage() {
 
   const entries = (data?.restaurants ?? [])
     .map((restaurant) => ({ restaurant, status: restaurantStatus(restaurant, now) }))
-    .sort(
-      (a, b) =>
-        ORDER[a.status?.state ?? "unknown"] - ORDER[b.status?.state ?? "unknown"],
-    );
+    .sort(byOpenStatus);
   const openCount = entries.filter((entry) => entry.status?.state === "open").length;
   const time = clock(berlinParts(now).minutes);
 

@@ -18,18 +18,12 @@ import {
 import {
   formatOpeningHours,
   openStatus,
-  opensOnDay,
   parseOpeningHours,
   statusText,
   type Interval,
   type OpenStatus,
 } from "@/lib/opendata/openingHours";
-import {
-  askedWeekday,
-  asksForNow,
-  keywords,
-  normalize,
-} from "@/lib/opendata/query";
+import { keywords, mentionsName, normalize, openingScore } from "@/lib/opendata/query";
 
 /**
  * Gastronomie aus den offenen Daten der Stadt (Issue #27, Grounding).
@@ -268,10 +262,7 @@ export function scoreRestaurant(
   let score = 0;
 
   // Name genannt: fast immer die gemeinte Antwort.
-  const nameWords = name
-    .split(" ")
-    .filter((word) => word.length >= 4 && !GENERIC_NAME_WORDS.has(word));
-  if (nameWords.some((word) => q.includes(word))) score += 10;
+  if (mentionsName(q, name, GENERIC_NAME_WORDS)) score += 10;
 
   for (const hint of CATEGORY_HINTS) {
     if (hint.words.test(q) && hint.types.test(types)) score += 5;
@@ -288,16 +279,7 @@ export function scoreRestaurant(
     if (description.includes(word) || cuisine.includes(word)) score += 3;
   }
 
-  if (restaurant.hours) {
-    if (asksForNow(question)) {
-      const state = openStatus(restaurant.hours, now).state;
-      score += state === "open" ? 4 : state === "opens-later" ? 1 : -4;
-    }
-    const day = askedWeekday(question, now);
-    if (day !== null) score += opensOnDay(restaurant.hours, day) ? 3 : -3;
-  }
-
-  return score;
+  return score + openingScore(restaurant.hours, question, now);
 }
 
 /**

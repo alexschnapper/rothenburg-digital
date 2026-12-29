@@ -1,5 +1,6 @@
 import { isIPv6 } from "node:net";
 
+import { berlinDay } from "@/lib/berlinDay";
 import { guard } from "@/lib/guard/config";
 import { logGuard } from "@/lib/guard/log";
 import { usageOn } from "@/lib/usage/history";
@@ -53,10 +54,6 @@ type Counters = {
 const globalForCounters = globalThis as typeof globalThis & {
   __chatGuardCounters?: Counters;
 };
-
-const berlinDay = (now: number): string =>
-  // "sv-SE" liefert ISO-Format (YYYY-MM-DD), Zeitzone explizit gesetzt.
-  new Date(now).toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
 
 /**
  * Neue Zähler nach einem Start. Das Tagesbudget übernimmt den heutigen Stand

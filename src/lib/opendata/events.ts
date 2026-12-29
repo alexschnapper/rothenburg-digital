@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { berlinDay } from "@/lib/berlinDay";
 import { cleanDescription } from "@/lib/guard/external";
 import { loadDataset, type Dataset } from "@/lib/opendata/bydata";
 import {
@@ -65,9 +66,6 @@ export type EventData = {
 };
 
 const isoDate = (value: string) => (/^\d{4}-\d{2}-\d{2}/.test(value) ? value.slice(0, 10) : null);
-
-/** Kalendertag in deutscher Zeit, z. B. `2026-11-20`. */
-export const berlinDay = (date: Date) => date.toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
 
 export function toEvent(raw: unknown): CityEvent | null {
   const parsed = recordSchema.safeParse(raw);
