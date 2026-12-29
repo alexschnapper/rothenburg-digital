@@ -122,6 +122,7 @@ npm run dev                  # http://localhost:3000
 
 * **Lokal starten, Feature-Flags, Projektstruktur:** [`docs/ENTWICKLUNG.md`](./docs/ENTWICKLUNG.md)
 * **Umgebungsvariablen & Deployment (Plesk/Passenger):** [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md)
+* **Abhängigkeiten & Sicherheit:** GitHub meldet bekannte Schwachstellen, Dependabot schlägt laufende Updates gesammelt für `dev` vor. Vorgehen in [`docs/ENTWICKLUNG.md`](./docs/ENTWICKLUNG.md#abhängigkeiten), Schutz des Chats in [`docs/SICHERHEIT-PROMPTS.md`](./docs/SICHERHEIT-PROMPTS.md)
 
 ---
 
