@@ -264,15 +264,19 @@ export function eventFeed(data: EventData): Feed {
 }
 
 /** Feed laden; `null`, wenn die Daten gerade nicht abrufbar sind. */
+/**
+ * `null` bei Ausfall, auch wenn nur ein Teil fehlt (#163): Wer einen Feed
+ * übernimmt, würde halbe Daten sonst für vollständig halten.
+ */
 export async function loadFeed(name: FeedName): Promise<Feed | null> {
   switch (name) {
     case "parken": {
       const data = await loadParkingData();
-      return data && parkingFeed(data);
+      return data && !data.missing ? parkingFeed(data) : null;
     }
     case "notfall-hitze": {
       const data = await loadEmergencyData();
-      return data && emergencyFeed(data);
+      return data && !data.missing ? emergencyFeed(data) : null;
     }
     case "essen-trinken": {
       const data = await loadRestaurantData();

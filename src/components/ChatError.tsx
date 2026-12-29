@@ -52,7 +52,7 @@ export default function ChatError({
   return (
     <div
       role="alert"
-      className="flex flex-col gap-2 rounded-lg border border-red-700/40 bg-red-50 px-4 py-3 text-sm text-red-900 dark:border-red-300/40 dark:bg-red-950/40 dark:text-red-100"
+      className="flex flex-col gap-2 rounded-card border border-red-700/40 bg-red-50 px-card py-stack text-sm text-red-900 dark:border-red-300/40 dark:bg-red-950/40 dark:text-red-100"
     >
       <p className="font-bold">
         {info ? `${info.code} · ${info.name}` : "Keine Verbindung"}
@@ -75,7 +75,7 @@ export default function ChatError({
           type="button"
           onClick={onRetry}
           disabled={wait > 0}
-          className="rounded-md border border-current px-3 py-1 font-medium disabled:opacity-50"
+          className="rounded-control border border-current px-3 py-1.5 font-medium disabled:opacity-50"
         >
           {wait > 0
             ? `Erneut senden in ${wait > 90 ? `${minutes} Min.` : `${wait} s`}`

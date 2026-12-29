@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 /** Wie bei /parken: Daten serverseitig von bydata, deshalb beide Fälle. */
 test.describe("Sehenswürdigkeiten", () => {
-  test("erreichbar über die Kachel auf der Startseite", async ({ page }) => {
+  test("erreichbar über die Startseite", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: /Sehenswürdigkeiten/ }).click();
 

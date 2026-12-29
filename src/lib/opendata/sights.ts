@@ -14,7 +14,7 @@ import {
   type Coordinates,
   type SourceInfo,
 } from "@/lib/opendata/common";
-import { keywords, normalize } from "@/lib/opendata/query";
+import { keywords, mentionsName, normalize } from "@/lib/opendata/query";
 
 /**
  * Sehenswürdigkeiten aus den offenen Daten der Stadt (Issue #44).
@@ -220,10 +220,7 @@ export function scoreSight(sight: Sight, question: string): number {
   const description = normalize(sight.description);
   let score = 0;
 
-  const nameWords = name
-    .split(" ")
-    .filter((word) => word.length >= 4 && !GENERIC_NAME_WORDS.has(word));
-  if (nameWords.some((word) => q.includes(word))) score += 10;
+  if (mentionsName(q, name, GENERIC_NAME_WORDS)) score += 10;
 
   for (const hint of HINTS) {
     if (hint.words.test(q) && hint.match(sight)) score += 5;

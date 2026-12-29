@@ -121,6 +121,19 @@ describe("loadDataset", () => {
     expect(stale.items).toEqual([{ id: "p1" }]);
   });
 
+  it("fragt nach einem Fehlschlag erst nach einer Minute wieder an (#163)", async () => {
+    vi.useFakeTimers();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const down = mockFetch({});
+    await expect(loadDataset("skg-venus-parkplaetze")).rejects.toThrow();
+    await expect(loadDataset("skg-venus-parkplaetze")).rejects.toThrow();
+    expect(down).toHaveBeenCalledTimes(1);
+
+    vi.advanceTimersByTime(61 * 1000);
+    mockFetch({ [META]: metadata, [FILE]: [{ id: "p1" }] });
+    expect((await loadDataset("skg-venus-parkplaetze")).items).toEqual([{ id: "p1" }]);
+  });
+
   it("wirft, wenn es noch keinen Stand gibt", async () => {
     mockFetch({});
     vi.spyOn(console, "error").mockImplementation(() => {});

@@ -80,7 +80,7 @@ function DatasetCard({ dataset }: { dataset: DatasetReport }) {
   return (
     <li
       id={dataset.id}
-      className="flex scroll-mt-4 flex-col gap-2 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-muted)] p-4 target:outline target:outline-4 target:outline-[color:var(--color-focus)] print:break-inside-avoid"
+      className="flex scroll-mt-4 flex-col gap-2 rounded-card border border-[color:var(--color-border)] bg-[color:var(--color-muted)] p-card target:outline target:outline-4 target:outline-[color:var(--color-focus)] print:break-inside-avoid"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <h3 className="text-base font-bold leading-tight">
@@ -104,11 +104,11 @@ function DatasetCard({ dataset }: { dataset: DatasetReport }) {
               <li
                 key={finding.rule}
                 id={findingAnchor(dataset.id, finding.rule)}
-                className="flex scroll-mt-4 gap-2 rounded p-1 target:outline target:outline-4 target:outline-[color:var(--color-focus)]"
+                className="flex scroll-mt-4 gap-2 rounded-control p-1 target:outline target:outline-4 target:outline-[color:var(--color-focus)]"
               >
                 <span
                   aria-hidden="true"
-                  className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 text-xs font-bold ${SEVERITY_MARK[finding.severity].className}`}
+                  className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-control border-2 text-xs font-bold ${SEVERITY_MARK[finding.severity].className}`}
                 >
                   {SEVERITY_MARK[finding.severity].icon}
                 </span>
@@ -143,7 +143,7 @@ function FilterForm({ filter }: { filter: DashboardFilter }) {
   // Pop-Up Rothenburg"). Bei 320 px und breiter Schrift ragte es sonst über den
   // Rand (WCAG 1.4.10); `max-w-full` kürzt die Anzeige im Feld.
   const select =
-    "min-h-11 w-full max-w-full rounded border-2 border-[color:var(--color-border)] bg-[color:var(--color-bg)] px-2 text-sm";
+    "min-h-11 w-full max-w-full rounded-control border-2 border-[color:var(--color-border)] bg-[color:var(--color-bg)] px-2 text-sm";
   return (
     <form
       method="get"
@@ -189,7 +189,7 @@ function FilterForm({ filter }: { filter: DashboardFilter }) {
       </label>
       <button
         type="submit"
-        className="min-h-11 rounded bg-brand px-4 text-sm font-bold text-brand-fg"
+        className="min-h-11 rounded-control bg-brand px-4 text-sm font-bold text-brand-fg"
       >
         Filter anwenden
       </button>

@@ -19,18 +19,12 @@ import {
 import {
   formatOpeningHours,
   openStatus,
-  opensOnDay,
   parseOpeningHours,
   statusText,
   type Interval,
   type OpenStatus,
 } from "@/lib/opendata/openingHours";
-import {
-  askedWeekday,
-  asksForNow,
-  keywords,
-  normalize,
-} from "@/lib/opendata/query";
+import { keywords, mentionsName, normalize, openingScore } from "@/lib/opendata/query";
 
 /**
  * Einkaufen aus den offenen Daten der Stadt (Issue #62).
@@ -231,10 +225,7 @@ export function scoreShop(shop: Shop, question: string, now: Date): number {
   const details = normalize([...shop.types, ...shop.topics, shop.description].join(" "));
   let score = 0;
 
-  const nameWords = name
-    .split(" ")
-    .filter((word) => word.length >= 4 && !GENERIC_NAME_WORDS.has(word));
-  if (nameWords.some((word) => q.includes(word))) score += 10;
+  if (mentionsName(q, name, GENERIC_NAME_WORDS)) score += 10;
 
   for (const hint of GROUP_HINTS) {
     if (hint.words.test(q) && hint.group === shop.group) score += 5;
@@ -244,16 +235,7 @@ export function scoreShop(shop: Shop, question: string, now: Date): number {
     if (details.includes(word) || name.includes(word)) score += 3;
   }
 
-  if (shop.hours) {
-    if (asksForNow(question)) {
-      const state = openStatus(shop.hours, now).state;
-      score += state === "open" ? 4 : state === "opens-later" ? 1 : -4;
-    }
-    const day = askedWeekday(question, now);
-    if (day !== null) score += opensOnDay(shop.hours, day) ? 3 : -3;
-  }
-
-  return score;
+  return score + openingScore(shop.hours, question, now);
 }
 
 /** Wie bei den Restaurants: genau so viele mit Details, wie genannt werden dürfen. */

@@ -7,7 +7,7 @@ import PageShell, { SIDE_BY_SIDE } from "@/components/PageShell";
 import { guard } from "@/lib/guard/config";
 import { chatEnabled } from "@/lib/landing";
 import { costEur } from "@/lib/llm/pricing";
-import { LlmConfigError, llmConfig } from "@/lib/llm/provider";
+import { llmConfigOrNull } from "@/lib/llm/provider";
 import { usageSummary, type UsageTotals } from "@/lib/usage/history";
 import {
   MISTRAL_INCLUDED_MONTHLY_EUR,
@@ -60,7 +60,7 @@ function monthName(key: string): string {
 
 function StatTile({ label, totals }: { label: string; totals: UsageTotals }) {
   return (
-    <div className="flex flex-col gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-muted)] px-4 py-3">
+    <div className="flex flex-col gap-1 rounded-card border border-[color:var(--color-border)] bg-[color:var(--color-muted)] px-card py-stack">
       <p className="text-xs font-medium text-muted sm:text-sm">{label}</p>
       <p className="text-xl font-extrabold tabular-nums sm:text-2xl">
         {eur(totals.costEur)}
@@ -72,19 +72,9 @@ function StatTile({ label, totals }: { label: string; totals: UsageTotals }) {
   );
 }
 
-function modelInfo() {
-  try {
-    const llm = llmConfig();
-    return { label: llm.label, modelId: llm.modelId, price: llm.price, usdToEur: llm.usdToEur };
-  } catch (error) {
-    if (!(error instanceof LlmConfigError)) throw error;
-    return null;
-  }
-}
-
 export default function KostenPage() {
   const summary = usageSummary();
-  const model = modelInfo();
+  const model = llmConfigOrNull();
   const maxDaily = Math.max(...summary.daily.map((day) => day.costEur), 0);
   const since = summary.since
     ? new Date(`${summary.since}T12:00:00Z`).toLocaleDateString("de-DE")
@@ -178,7 +168,7 @@ export default function KostenPage() {
                       <td className="py-1 pr-3" aria-hidden="true">
                         {day.costEur > 0 && (
                           <div
-                            className="h-2.5 min-w-1 rounded-r bg-[color:var(--color-focus)]"
+                            className="h-2.5 min-w-1 rounded-r-control bg-[color:var(--color-focus)]"
                             style={{ width: `${(day.costEur / maxDaily) * 100}%` }}
                           />
                         )}
@@ -243,7 +233,7 @@ export default function KostenPage() {
 
       <section
         aria-labelledby="bezahlt-heading"
-        className="flex max-w-3xl flex-col gap-2 rounded-lg border border-[color:var(--color-border)] border-l-4 border-l-brand bg-[color:var(--color-muted)] px-4 py-3 text-sm"
+        className="flex max-w-3xl flex-col gap-2 rounded-card border border-[color:var(--color-border)] border-l-4 border-l-brand bg-[color:var(--color-muted)] px-card py-stack text-sm"
       >
         <h2 id="bezahlt-heading" className="text-base font-bold">
           Tatsächlich bezahlt
@@ -284,7 +274,7 @@ export default function KostenPage() {
 
       <section
         aria-labelledby="grenzen-heading"
-        className="flex max-w-3xl flex-col gap-2 rounded-lg border border-[color:var(--color-border)] px-4 py-3 text-sm"
+        className="flex max-w-3xl flex-col gap-2 rounded-card border border-[color:var(--color-border)] px-card py-stack text-sm"
       >
         <h2 id="grenzen-heading" className="text-base font-bold">
           Grenzen: Die Kosten sind gedeckelt
@@ -327,7 +317,7 @@ export default function KostenPage() {
 
       <section
         aria-labelledby="rechnung-heading"
-        className="flex max-w-3xl flex-col gap-2 rounded-lg border border-[color:var(--color-border)] px-4 py-3 text-sm"
+        className="flex max-w-3xl flex-col gap-2 rounded-card border border-[color:var(--color-border)] px-card py-stack text-sm"
       >
         <h2 id="rechnung-heading" className="text-base font-bold">
           So wird gerechnet
@@ -357,7 +347,7 @@ export default function KostenPage() {
 
       <section
         aria-labelledby="nicht-heading"
-        className="flex max-w-3xl flex-col gap-2 rounded-lg border border-[color:var(--color-border)] px-4 py-3 text-sm"
+        className="flex max-w-3xl flex-col gap-2 rounded-card border border-[color:var(--color-border)] px-card py-stack text-sm"
       >
         <h2 id="nicht-heading" className="text-base font-bold">
           Was hier nicht enthalten ist

@@ -50,11 +50,13 @@ jobs:
     runs-on: ubuntu-latest
     env:
       BRANCH: bericht/datenqualitaet
-      GH_TOKEN: ${{ github.token }}
     steps:
+      # Token nur in den Schritten, die ihn brauchen: Skripte aus `npm ci` und
+      # die Prüfungen laufen ohne Schreibrechte auf das Repo.
       - uses: actions/checkout@v7
         with:
           ref: dev
+          persist-credentials: false
 
       - uses: actions/setup-node@v7
         with:
@@ -90,10 +92,13 @@ jobs:
       - name: PR anlegen oder aktualisieren
         if: steps.bericht.outputs.changed == 'true' || steps.dcat.outputs.dcat_changed == 'true'
         env:
+          GH_TOKEN: ${{ github.token }}
           AENDERUNGEN_DATEI: ${{ runner.temp }}/aenderungen.md
           DCAT_DATEI: ${{ runner.temp }}/dcat.md
           DCAT_GEAENDERT: ${{ steps.dcat.outputs.dcat_changed }}
         run: |
+          # `git push` nutzt GH_TOKEN über gh, siehe `persist-credentials` oben.
+          gh auth setup-git
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -C "$BRANCH"
@@ -187,6 +192,8 @@ jobs:
       - name: Sammel-Issue finden oder anlegen
         id: sammel
         if: (steps.bericht.outputs.changed == 'true' && steps.bericht.outputs.added != '0') || steps.dcat.outputs.dcat_changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           gh label create datenqualitaet --color 0e8a16 --force \
             --description "Befunde aus dem automatischen Datenqualitäts-Bericht (#80)"
@@ -202,6 +209,7 @@ jobs:
       - name: Neue Befunde im Sammel-Issue melden
         if: steps.bericht.outputs.changed == 'true' && steps.bericht.outputs.added != '0'
         env:
+          GH_TOKEN: ${{ github.token }}
           AENDERUNGEN_DATEI: ${{ runner.temp }}/aenderungen.md
         run: gh issue comment "${{ steps.sammel.outputs.nummer }}" --body-file "$AENDERUNGEN_DATEI"
 
@@ -211,5 +219,6 @@ jobs:
       - name: DCAT-AP-Ergebnis im Sammel-Issue melden
         if: steps.dcat.outputs.dcat_changed == 'true'
         env:
+          GH_TOKEN: ${{ github.token }}
           DCAT_DATEI: ${{ runner.temp }}/dcat.md
         run: gh issue comment "${{ steps.sammel.outputs.nummer }}" --body-file "$DCAT_DATEI"

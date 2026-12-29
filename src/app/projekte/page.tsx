@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 function ProjectCard({ project }: { project: Project }) {
   const links = project.links ?? [];
   return (
-    <li className="flex flex-col gap-2 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-muted)] p-4">
+    <li className="flex flex-col gap-2 rounded-card border border-[color:var(--color-border)] bg-[color:var(--color-muted)] p-card">
       <h3 className="text-base font-bold leading-tight">{project.name}</h3>
       <p className="text-sm">{project.summary}</p>
       {(links.length > 0 || project.repo || project.issue) && (

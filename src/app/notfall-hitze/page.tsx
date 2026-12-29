@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import DataNotice from "@/components/DataNotice";
 import ExternalLink from "@/components/ExternalLink";
 import PageShell, { CARD_GRID_HALF, SIDE_BY_SIDE } from "@/components/PageShell";
 import FeedJsonLd from "@/components/FeedJsonLd";
@@ -20,12 +21,12 @@ export const dynamic = "force-dynamic";
 
 function SpotCard({ spot }: { spot: Spot }) {
   return (
-    <li className="flex max-w-3xl flex-col gap-2 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-muted)] p-4">
+    <li className="flex max-w-3xl flex-col gap-2 rounded-card border border-[color:var(--color-border)] bg-[color:var(--color-muted)] p-card">
       <h3 className="text-base font-bold leading-tight">{spot.name}</h3>
       {spot.address && <p className="text-sm">{spot.address}</p>}
       {spot.description && <p className="text-sm">{spot.description}</p>}
       {spot.status && (
-        <p className="w-fit rounded-full border border-[color:var(--color-border)] px-3 py-0.5 text-xs font-semibold">
+        <p className="w-fit rounded-pill border border-[color:var(--color-border)] px-3 py-0.5 text-xs font-semibold">
           {statusText(spot.status).replace(/^jetzt /, "Jetzt ").replace(/^heute /, "Heute ")}
         </p>
       )}
@@ -39,7 +40,7 @@ function SpotCard({ spot }: { spot: Spot }) {
       <div className="mt-auto pt-1 text-sm">
         <ExternalLink
           href={spot.mapUrl}
-          className="inline-block rounded-md bg-brand px-3 py-1.5 font-medium text-white underline-offset-2 hover:underline"
+          className="inline-block rounded-control bg-brand px-3 py-1.5 font-medium text-white underline-offset-2 hover:underline"
         >
           Auf der Karte zeigen
         </ExternalLink>
@@ -66,7 +67,7 @@ export default async function NotfallHitzePage() {
       {/* Ganz oben und unabhängig von den Daten: Im Notfall zuerst 112. */}
       <section
         aria-labelledby="notruf-heading"
-        className="flex max-w-3xl flex-col gap-3 rounded-lg border-2 border-red-700 bg-red-50 px-4 py-4 text-red-950 dark:border-red-400 dark:bg-red-950/40 dark:text-red-50"
+        className="flex max-w-3xl flex-col gap-3 rounded-card border-2 border-red-700 bg-red-50 px-card py-stack text-red-950 dark:border-red-400 dark:bg-red-950/40 dark:text-red-50"
       >
         <h2 id="notruf-heading" className="text-xl font-extrabold">
           Im Notfall: Notruf 112
@@ -78,26 +79,24 @@ export default async function NotfallHitzePage() {
         </p>
         <a
           href="tel:112"
-          className="w-fit rounded-md bg-red-700 px-5 py-2.5 text-lg font-bold text-white hover:bg-red-800"
+          className="w-fit rounded-control bg-red-700 px-5 py-2.5 text-lg font-bold text-white hover:bg-red-800"
         >
           112 anrufen
         </a>
       </section>
 
       {!data ? (
-        <p
-          role="status"
-          className="max-w-3xl rounded-lg border border-[color:var(--color-border)] border-l-4 border-l-brand bg-[color:var(--color-muted)] px-4 py-3 text-sm"
-        >
+        <DataNotice>
           Die Standorte sind gerade nicht abrufbar. Bitte versuchen Sie es
-          später noch einmal.
-        </p>
+          Rufen Sie im Notfall sofort die 112.
+        </DataNotice>
       ) : (
         <>
           <div className={SIDE_BY_SIDE}>
             <section aria-labelledby="defi-heading" className="flex flex-col gap-3">
               <h2 id="defi-heading" className="text-lg font-bold">
-                Defibrillatoren ({data.defibrillators.length})
+                Defibrillatoren
+                {data.defibrillators.length > 0 && ` (${data.defibrillators.length})`}
               </h2>
               <p className="max-w-3xl text-sm">
                 Ob ein Gerät gerade zugänglich ist, steht nicht in den Daten —
@@ -105,11 +104,20 @@ export default async function NotfallHitzePage() {
                 erreichbar. Die Liste ist nicht vollständig: Weitere Geräte gibt
                 es oft in Geschäften, Hotels oder Praxen.
               </p>
-              <ul className={CARD_GRID_HALF}>
-                {data.defibrillators.map((spot) => (
-                  <SpotCard key={spot.id} spot={spot} />
-                ))}
-              </ul>
+              {data.defibrillators.length > 0 ? (
+                <ul className={CARD_GRID_HALF}>
+                  {data.defibrillators.map((spot) => (
+                    <SpotCard key={spot.id} spot={spot} />
+                  ))}
+                </ul>
+              ) : (
+                <DataNotice>
+                  {data.missing === "defibrillators"
+                    ? "Die Standorte sind gerade nicht abrufbar. "
+                    : "In den offenen Daten ist derzeit kein Gerät eingetragen. "}
+                  Rufen Sie im Notfall sofort die 112.
+                </DataNotice>
+              )}
             </section>
 
             <section aria-labelledby="hitze-heading" className="flex flex-col gap-3">
@@ -121,6 +129,13 @@ export default async function NotfallHitzePage() {
                 Anzeichen eines Hitzschlags (Verwirrtheit, heiße trockene Haut,
                 Bewusstlosigkeit): Notruf 112.
               </p>
+              {data.heat.length === 0 && (
+                <DataNotice>
+                  {data.missing === "heat"
+                    ? "Trinkbrunnen und kühle Orte sind gerade nicht abrufbar. Bitte versuchen Sie es später noch einmal."
+                    : "In den offenen Daten sind derzeit keine Trinkbrunnen oder kühlen Orte eingetragen."}
+                </DataNotice>
+              )}
               {fountains.length > 0 && (
                 <>
                   <h3 className="text-base font-bold">Trinkbrunnen ({fountains.length})</h3>

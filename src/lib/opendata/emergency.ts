@@ -2,10 +2,11 @@ import { z } from "zod";
 
 import { cleanDescription } from "@/lib/guard/external";
 import type { PlaceRef } from "@/lib/opendata/attribution";
-import { loadDataset } from "@/lib/opendata/bydata";
+import { loadDatasetOrNull } from "@/lib/opendata/bydata";
 import {
   address,
   coordinates,
+  missingSource,
   osmUrl,
   sourceOf,
   text,
@@ -67,6 +68,8 @@ export type Spot = {
 export type EmergencyData = {
   defibrillators: Spot[];
   heat: Spot[];
+  /** Bei einem Teilausfall: was gerade nicht abrufbar ist (#163). */
+  missing?: "defibrillators" | "heat";
   sources: SourceInfo[];
 };
 
@@ -111,25 +114,29 @@ const spots = (items: unknown[], dataset: string, now: Date) =>
     .map((item) => toSpot(item, dataset, now))
     .filter((spot): spot is Spot => spot !== null);
 
+/**
+ * `null` nur, wenn beide Datensätze fehlen: Ein Ausfall der Hitzeorte darf
+ * nicht auch die Defibrillatoren verschwinden lassen (#163).
+ */
 export async function loadEmergencyData(now = new Date()): Promise<EmergencyData | null> {
-  try {
-    const [defibrillators, heat] = await Promise.all([
-      loadDataset(DEFIBRILLATOR_DATASET),
-      loadDataset(HEAT_DATASET),
-    ]);
-    return {
-      defibrillators: spots(defibrillators.items, DEFIBRILLATOR_DATASET, now),
-      heat: spots(heat.items, HEAT_DATASET, now).sort(
-        (a, b) => (a.kind === b.kind ? a.name.localeCompare(b.name, "de") : a.kind === "Trinkbrunnen" ? -1 : 1),
-      ),
-      sources: [
-        sourceOf(defibrillators, "Defibrillatoren"),
-        sourceOf(heat, "Hitzeorte"),
-      ],
-    };
-  } catch {
-    return null;
-  }
+  const [defibrillators, heat] = await Promise.all([
+    loadDatasetOrNull(DEFIBRILLATOR_DATASET),
+    loadDatasetOrNull(HEAT_DATASET),
+  ]);
+  if (!defibrillators && !heat) return null;
+  return {
+    defibrillators: spots(defibrillators?.items ?? [], DEFIBRILLATOR_DATASET, now),
+    heat: spots(heat?.items ?? [], HEAT_DATASET, now).sort(
+      (a, b) => (a.kind === b.kind ? a.name.localeCompare(b.name, "de") : a.kind === "Trinkbrunnen" ? -1 : 1),
+    ),
+    ...(!defibrillators ? { missing: "defibrillators" } : !heat ? { missing: "heat" } : {}),
+    sources: [
+      defibrillators
+        ? sourceOf(defibrillators, "Defibrillatoren")
+        : missingSource(DEFIBRILLATOR_DATASET, "Defibrillatoren"),
+      heat ? sourceOf(heat, "Hitzeorte") : missingSource(HEAT_DATASET, "Hitzeorte"),
+    ],
+  };
 }
 
 /**
@@ -225,11 +232,13 @@ function spotLine(spot: Spot): string {
 
 /** Datenblock für den Prompt, ohne Marker — den setzt `embedExternalContent`. */
 export function emergencyPromptData(data: EmergencyData): string {
+  const none = (part: EmergencyData["missing"]) =>
+    data.missing === part ? "- gerade nicht abrufbar" : "- keine Einträge";
   return [
     "Defibrillatoren (AED):",
-    ...(data.defibrillators.length > 0 ? data.defibrillators.map(spotLine) : ["- keine Einträge"]),
+    ...(data.defibrillators.length > 0 ? data.defibrillators.map(spotLine) : [none("defibrillators")]),
     "",
     "Hitzeorte (Trinkbrunnen und kühle Orte):",
-    ...(data.heat.length > 0 ? data.heat.map(spotLine) : ["- keine Einträge"]),
+    ...(data.heat.length > 0 ? data.heat.map(spotLine) : [none("heat")]),
   ].join("\n");
 }

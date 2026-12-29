@@ -110,6 +110,21 @@ export function llmConfig(): LlmConfig {
   };
 }
 
+/**
+ * Wie `llmConfig()`, aber `null` bei einem Konfigurationsfehler. Für Seiten,
+ * die Anbieter, Verarbeitungsort oder Preis nur anzeigen (#18): Der Hinweis
+ * folgt so jedem Wechsel von `LLM_PROVIDER` (#12), und ein Tippfehler darin
+ * bringt die Seite nicht zum Absturz. `/api/chat` meldet ihn ohnehin.
+ */
+export function llmConfigOrNull(): LlmConfig | null {
+  try {
+    return llmConfig();
+  } catch (error) {
+    if (!(error instanceof LlmConfigError)) throw error;
+    return null;
+  }
+}
+
 /** Modellinstanz für `streamText`. Erst aufrufen, wenn der Key geprüft ist. */
 export function llmModel(config: LlmConfig): LanguageModel {
   return SPECS[config.provider].create(config.modelId);
