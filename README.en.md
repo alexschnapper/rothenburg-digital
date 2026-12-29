@@ -62,7 +62,7 @@ The project is **100 % open source (GPLv3)**, GDPR-compliant and runs on indepen
 
 ### 🌱 Pilots 2027
 
-Planned pilots – not implemented yet:
+Planned pilots – not implemented yet. All projects and their status are listed on the `/projekte` page (German).
 
 1. **🌳 Tree sensing and city gardening (soil moisture / watering dashboard):** make drought stress on young city trees visible and optimise watering rounds, modelled on *Gieß den Kiez* (Berlin) or projects in Leipzig and Stuttgart. Capacitive soil moisture and temperature sensors via LoRaWAN.
 2. **🌡️ Microclimate and heat hotspots (DIY environmental sensors):** compare the real microclimate of the narrow, sealed old town with cold-air corridors (Burggarten, Taubertal). Sensor.Community hardware or LoRaWAN weather stations. Basis for heat protection measures and a later "cool route".

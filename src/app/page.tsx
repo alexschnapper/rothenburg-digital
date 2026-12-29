@@ -210,6 +210,12 @@ export default function HomePage() {
             />
           </ul>
         </nav>
+        <p className="text-sm">
+          Was sonst noch läuft und was geplant ist:{" "}
+          <Link href="/projekte" className="font-medium underline">
+            Alle Projekte
+          </Link>
+        </p>
       </section>
 
       {/* Abgeschaltet (CHAT_DISABLED oder Teaser-Modus, #109): kein Chat, kein

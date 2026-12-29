@@ -30,7 +30,7 @@ describe("systemPrompt: Betreiber und Finanzierung", () => {
 describe("systemPrompt: eigene Seiten", () => {
   it("nennt die Seiten, auf die der Chat verlinken darf", () => {
     const prompt = systemPrompt("n1");
-    for (const path of ["/parken", "/essen-trinken", "/kosten", "/datenschutz"]) {
+    for (const path of ["/parken", "/essen-trinken", "/projekte", "/kosten", "/datenschutz"]) {
       expect(prompt).toContain(`](${path})`);
     }
   });

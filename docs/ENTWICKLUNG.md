@@ -177,6 +177,7 @@ src/
 │   ├── parken/page.tsx      # Parken & E-Laden aus offenen Daten (#6)
 │   ├── essen-trinken/page.tsx # Gastronomie mit Öffnungsstatus (#27)
 │   ├── sehenswuerdigkeiten/page.tsx # Sehenswürdigkeiten (#44)
+│   ├── projekte/page.tsx    # Projektübersicht aus lib/projects.ts (#162)
 │   ├── kosten/page.tsx      # öffentliche Kostenübersicht (#48)
 │   ├── not-found.tsx        # 404 mit Fakt zum Tag (#54)
 │   ├── error.tsx            # 500, global-error.tsx als Rückfallebene
@@ -582,6 +583,8 @@ ausliefert — sobald die App die Seite ausliefert, wären Logo und Favicon 404.
 
 ## Weiterführend
 
+- [`PROJEKTE.md`](./PROJEKTE.md) — Projekte unter dem Dach, Status, wann eines
+  eigenständig wird
 - [`DEPLOYMENT.md`](./DEPLOYMENT.md) — Umgebungsvariablen, Plesk/Passenger,
   Key-Rotation
 - [`SICHERHEIT-PROMPTS.md`](./SICHERHEIT-PROMPTS.md) — Bedrohungsmodell,
