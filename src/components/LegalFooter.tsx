@@ -44,10 +44,14 @@ export default function LegalFooter() {
           )}
         </span>
         <nav aria-label="Projekt und rechtliche Hinweise" className="flex flex-wrap gap-2">
-          {/* Im Teaser-Modus ist /projekte verborgen (src/proxy.ts), /kosten und
-              /datenschutz sind offen: dort kein Link ins Leere. */}
+          {/* Im Teaser-Modus sind /ueber und /projekte verborgen (src/proxy.ts),
+              /kosten und /datenschutz sind offen: dort kein Link ins Leere. */}
           {landingMode() !== "teaser" && (
             <>
+              <Link href="/ueber" className="underline">
+                Über das Projekt
+              </Link>
+              <span aria-hidden="true">&bull;</span>
               <Link href="/projekte" className="underline">
                 Projekte
               </Link>
