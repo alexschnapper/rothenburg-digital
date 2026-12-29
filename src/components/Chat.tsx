@@ -232,7 +232,7 @@ export default function Chat() {
   return (
     <section
       aria-labelledby="chat-heading"
-      className="flex flex-col gap-4 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-muted)] p-4"
+      className="flex flex-col gap-4 rounded-card border border-[color:var(--color-border)] bg-[color:var(--color-muted)] p-card"
     >
       <h2 id="chat-heading" className="sr-only">
         Chat mit dem digitalen Assistenten
@@ -263,8 +263,8 @@ export default function Chat() {
               }
               className={
                 m.role === "user"
-                  ? "self-end rounded-lg bg-brand px-3 py-2 text-brand-fg max-w-[85%]"
-                  : "self-start rounded-lg bg-[color:var(--color-bg)] px-3 py-2 border border-[color:var(--color-border)] max-w-[85%]"
+                  ? "self-end rounded-card bg-brand px-3 py-2 text-brand-fg max-w-[85%]"
+                  : "self-start rounded-card bg-[color:var(--color-bg)] px-3 py-2 border border-[color:var(--color-border)] max-w-[85%]"
               }
             >
               <span className="sr-only">
@@ -316,13 +316,13 @@ export default function Chat() {
           placeholder="Ihre Frage… (Eingabetaste = senden, Umschalt+Eingabe = neue Zeile)"
           rows={3}
           disabled={isLoading}
-          className="w-full resize-y rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-bg)] px-3 py-2 disabled:opacity-50"
+          className="w-full resize-y rounded-control border border-[color:var(--color-border)] bg-[color:var(--color-bg)] px-3 py-2 disabled:opacity-50"
         />
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="submit"
             disabled={isLoading || !input.trim()}
-            className="rounded-md bg-brand px-4 py-2 font-semibold text-brand-fg disabled:opacity-50"
+            className="rounded-control bg-brand px-4 py-2 font-semibold text-brand-fg disabled:opacity-50"
           >
             Senden
           </button>
@@ -330,7 +330,7 @@ export default function Chat() {
             <button
               type="button"
               onClick={stop}
-              className="rounded-md border border-[color:var(--color-border)] px-4 py-2"
+              className="rounded-control border border-[color:var(--color-border)] px-4 py-2"
             >
               Abbrechen
             </button>

@@ -8,7 +8,7 @@ export default function ChatOffNotice({ children }: { children?: React.ReactNode
   return (
     <p
       role="note"
-      className="max-w-3xl rounded-lg border-2 border-[color:var(--color-border-strong)] bg-[color:var(--color-muted)] p-3 text-sm"
+      className="max-w-3xl rounded-card border-2 border-[color:var(--color-border-strong)] bg-[color:var(--color-muted)] p-card text-sm"
     >
       <span className="font-bold">Der Chat ist in dieser Umgebung abgeschaltet.</span>{" "}
       {children}

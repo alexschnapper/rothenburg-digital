@@ -1,6 +1,6 @@
 /*
  * Design-Tokens für rothenburg.digital (Issue #119): Farben, Schrift,
- * Schriftgrößen und Zeilenlänge an einer Stelle.
+ * Schriftgrößen, Zeilenlänge, Radien und Abstände an einer Stelle.
  *
  * Gilt für die App (eingebunden in `src/app/globals.css`, Tailwind liest die
  * Variablen über `tailwind.config.ts`) und für die statische Teaser-Seite
@@ -70,6 +70,18 @@
   --text-xl: 1.375rem;
   --text-2xl: 1.625rem;
   --text-3xl: 2rem;
+
+  /* Radien nach Aufgabe: Bedienelemente und Marken, Karten und Kästen.
+     Runde Etiketten bleiben ganz rund. */
+  --radius-control: 0.25rem;
+  --radius-card: 0.5rem;
+  --radius-pill: 9999px;
+
+  /* Abstände, die überall gleich sein sollen: zwischen Abschnitten, innen in
+     Karten und zwischen Karten oder Zeilen. */
+  --space-section: 2rem;
+  --space-card: 1rem;
+  --space-stack: 0.75rem;
 }
 
 @media (prefers-color-scheme: dark) {

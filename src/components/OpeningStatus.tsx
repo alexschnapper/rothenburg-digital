@@ -23,7 +23,7 @@ export default function StatusBadge({ status }: { status: OpenStatus | null }) {
     : "Öffnungszeiten nicht angegeben";
   return (
     <p
-      className={`w-fit rounded-full border px-3 py-0.5 text-xs font-semibold ${
+      className={`w-fit rounded-pill border px-3 py-0.5 text-xs font-semibold ${
         open
           ? "border-brand bg-brand text-white"
           : "border-[color:var(--color-border)]"

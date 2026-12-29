@@ -67,7 +67,7 @@ function QualityLead() {
     { count: today.gruen, label: "in Ordnung" },
   ];
   return (
-    <div className="relative flex flex-col gap-4 rounded-lg border-2 border-[color:var(--color-brand-text)] bg-[color:var(--color-muted)] p-5 sm:p-6">
+    <div className="relative flex flex-col gap-4 rounded-card border-2 border-[color:var(--color-brand-text)] bg-[color:var(--color-muted)] p-card sm:p-6">
       <h3 className="text-xl font-extrabold sm:text-2xl">
         <Link
           href="/daten"
@@ -133,7 +133,7 @@ function PrivacyNotice({
   provider: { label: string; dataRegion: string } | null;
 }) {
   return (
-    <p className="rounded-lg border border-[color:var(--color-border)] border-l-4 border-l-brand bg-[color:var(--color-muted)] px-4 py-3 text-sm">
+    <p className="rounded-card border border-[color:var(--color-border)] border-l-4 border-l-brand bg-[color:var(--color-muted)] px-card py-stack text-sm">
       {provider ? (
         <>
           Ihre Eingaben werden zur Beantwortung an {provider.label} übermittelt
@@ -167,7 +167,7 @@ export default function HomePage() {
               alt="Rothenburg.digital Wappen-Logo mit Stadttor und Signalpunkt"
               width={56}
               height={56}
-              className="h-14 w-14 shrink-0 rounded-xl"
+              className="h-14 w-14 shrink-0 rounded-card"
             />
             <div>
               <p className="text-xs font-bold uppercase tracking-wide text-brand">
@@ -227,9 +227,9 @@ export default function HomePage() {
               also nicht verloren. */}
           <details
             id="chat"
-            className="group max-w-3xl rounded-lg border border-[color:var(--color-border)] open:border-brand"
+            className="group max-w-3xl rounded-card border border-[color:var(--color-border)] open:border-brand"
           >
-            <summary className="flex cursor-pointer list-none items-center gap-3 rounded-lg px-4 py-3 hover:bg-[color:var(--color-muted)] [&::-webkit-details-marker]:hidden">
+            <summary className="flex cursor-pointer list-none items-center gap-3 rounded-card px-card py-stack hover:bg-[color:var(--color-muted)] [&::-webkit-details-marker]:hidden">
               <span className="flex flex-1 flex-col">
                 <span className="text-sm font-bold sm:text-base">
                   Demonstrator: Fragen an die offenen Daten

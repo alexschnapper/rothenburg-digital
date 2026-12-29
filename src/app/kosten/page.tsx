@@ -60,7 +60,7 @@ function monthName(key: string): string {
 
 function StatTile({ label, totals }: { label: string; totals: UsageTotals }) {
   return (
-    <div className="flex flex-col gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-muted)] px-4 py-3">
+    <div className="flex flex-col gap-1 rounded-card border border-[color:var(--color-border)] bg-[color:var(--color-muted)] px-card py-stack">
       <p className="text-xs font-medium text-muted sm:text-sm">{label}</p>
       <p className="text-xl font-extrabold tabular-nums sm:text-2xl">
         {eur(totals.costEur)}
@@ -168,7 +168,7 @@ export default function KostenPage() {
                       <td className="py-1 pr-3" aria-hidden="true">
                         {day.costEur > 0 && (
                           <div
-                            className="h-2.5 min-w-1 rounded-r bg-[color:var(--color-focus)]"
+                            className="h-2.5 min-w-1 rounded-r-control bg-[color:var(--color-focus)]"
                             style={{ width: `${(day.costEur / maxDaily) * 100}%` }}
                           />
                         )}
@@ -233,7 +233,7 @@ export default function KostenPage() {
 
       <section
         aria-labelledby="bezahlt-heading"
-        className="flex max-w-3xl flex-col gap-2 rounded-lg border border-[color:var(--color-border)] border-l-4 border-l-brand bg-[color:var(--color-muted)] px-4 py-3 text-sm"
+        className="flex max-w-3xl flex-col gap-2 rounded-card border border-[color:var(--color-border)] border-l-4 border-l-brand bg-[color:var(--color-muted)] px-card py-stack text-sm"
       >
         <h2 id="bezahlt-heading" className="text-base font-bold">
           Tatsächlich bezahlt
@@ -274,7 +274,7 @@ export default function KostenPage() {
 
       <section
         aria-labelledby="grenzen-heading"
-        className="flex max-w-3xl flex-col gap-2 rounded-lg border border-[color:var(--color-border)] px-4 py-3 text-sm"
+        className="flex max-w-3xl flex-col gap-2 rounded-card border border-[color:var(--color-border)] px-card py-stack text-sm"
       >
         <h2 id="grenzen-heading" className="text-base font-bold">
           Grenzen: Die Kosten sind gedeckelt
@@ -317,7 +317,7 @@ export default function KostenPage() {
 
       <section
         aria-labelledby="rechnung-heading"
-        className="flex max-w-3xl flex-col gap-2 rounded-lg border border-[color:var(--color-border)] px-4 py-3 text-sm"
+        className="flex max-w-3xl flex-col gap-2 rounded-card border border-[color:var(--color-border)] px-card py-stack text-sm"
       >
         <h2 id="rechnung-heading" className="text-base font-bold">
           So wird gerechnet
@@ -347,7 +347,7 @@ export default function KostenPage() {
 
       <section
         aria-labelledby="nicht-heading"
-        className="flex max-w-3xl flex-col gap-2 rounded-lg border border-[color:var(--color-border)] px-4 py-3 text-sm"
+        className="flex max-w-3xl flex-col gap-2 rounded-card border border-[color:var(--color-border)] px-card py-stack text-sm"
       >
         <h2 id="nicht-heading" className="text-base font-bold">
           Was hier nicht enthalten ist
