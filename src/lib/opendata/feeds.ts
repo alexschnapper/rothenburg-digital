@@ -6,7 +6,7 @@ import { loadParkingData, type ParkingData } from "@/lib/opendata/parking";
 import { loadRestaurantData, type RestaurantData } from "@/lib/opendata/restaurants";
 import { loadShopData, type ShopData } from "@/lib/opendata/shopping";
 import { loadSightData, type SightData } from "@/lib/opendata/sights";
-import { CITY, INITIATIVE, SITE } from "@/lib/site";
+import { CITY, SITE } from "@/lib/site";
 
 /**
  * Aufbereitete offene Daten als Standard-Feeds zurückgeben (Issue #81):
@@ -353,7 +353,7 @@ const newest = (sources: SourceInfo[]) =>
 const PUBLIC_ORIGIN = SITE.url;
 
 /** Herausgeber in schema.org und DCAT-AP */
-const PUBLISHER_NAME = `${SITE.name} (${INITIATIVE.name})`;
+const PUBLISHER_NAME = SITE.name;
 
 /**
  * Herkunft für absolute Links in den Feeds. Aus der Anfrage, damit dev und

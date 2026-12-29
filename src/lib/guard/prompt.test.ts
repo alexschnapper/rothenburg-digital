@@ -7,13 +7,14 @@ describe("systemPrompt: Betreiber und Finanzierung", () => {
 
   it("gibt sich nicht als Assistent der Stadt aus", () => {
     expect(prompt).not.toContain("Assistent der Stadt");
-    expect(prompt).toContain("kein offizielles Angebot");
+    expect(prompt).toMatch(/kein offizielles\s+Angebot/);
   });
 
   it("nennt Initiative und Tourismus Service mit den zentralen Angaben (#115)", () => {
-    expect(prompt).toContain("OK Lab Rothenburg (in Gründung)");
+    expect(prompt).toContain("betrieben von Alexander Schnapper");
+    // Das OK Lab ist nicht Träger (#161)
+    expect(prompt).not.toContain("OK Lab");
     expect(prompt).toContain("Rothenburg Tourismus Service (RTS)");
-    expect(FUNDING_TEXT).toContain("OK Lab Rothenburg (in Gründung)");
     // Kein Platzhalter, der in einem normalen String stehen geblieben ist
     expect(prompt).not.toContain("${");
   });

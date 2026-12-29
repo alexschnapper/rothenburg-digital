@@ -10,7 +10,6 @@ import {
   loadParkingData,
   type Place,
 } from "@/lib/opendata/parking";
-import { INITIATIVE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Parken & E-Laden – Rothenburg Digital",
@@ -199,7 +198,7 @@ export default async function ParkenPage() {
           Preise, Öffnungszeiten und die Zahl der Stellplätze stehen nicht in
           den Daten. Ob gerade ein Platz frei ist, zeigt die Seite ebenfalls
           noch nicht: Eine Erkennung der Belegung für ausgewählte Parkflächen
-          vor der Stadtmauer ist ein Ziel des {INITIATIVE.name}. Verbindlich
+          vor der Stadtmauer ist als Pilot geplant. Verbindlich
           sind die Angaben vor Ort und auf{" "}
           <ExternalLink href="https://www.rothenburg.de">
             rothenburg.de
