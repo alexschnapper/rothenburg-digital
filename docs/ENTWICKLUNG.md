@@ -477,6 +477,29 @@ Node-App auf Prod nimmt dieser Merge die Seite offline. Der Branch-Schutz
 verhindert das **nicht** — er blockiert nur direkte Pushes, nicht das Mergen
 eines PRs.
 
+## Arbeiten mit Claude Code (#147)
+
+Die Skills liegen unter `.claude/skills/`. Der übliche Weg für ein Issue:
+
+1. `/issue <nr>` legt den Branch an, setzt um, prüft und hält vor dem Commit an.
+2. `/abschluss` committet nach der Freigabe, pusht nach OK und öffnet den PR
+   nach `dev`.
+
+Für größere oder noch unklare Themen gibt es davor eine freiwillige Vorstufe
+aus [Flow](https://github.com/tobias-walle/flow):
+
+- `/brainstorm` klärt das Thema in Fragen und Antworten.
+- `/create-design` hält die Entscheidungen in einer `design.md` fest.
+- `/create-tasks` teilt die Arbeit bei Bedarf in einzeln prüfbare Aufgaben.
+
+`be-visual` (Diagramme) und `changes-folder` (Ablage) helfen dabei. Entwürfe
+und Aufgaben landen in `.agents/changes/` und bleiben lokal. Was dauerhaft
+gelten soll, gehört ins Issue oder in die Doku.
+
+`implement-tasks` aus Flow ist nicht übernommen: Der Skill kennt weder den Halt
+zur localhost-Prüfung noch den sparsamen Umgang mit dem Red-Team. Quelle, Stand
+und MIT-Lizenz stehen in [`.claude/skills/FLOW.md`](../.claude/skills/FLOW.md).
+
 ## Abhängigkeiten
 
 - **Schwachstellen:** GitHub meldet bekannte Lücken sofort („Dependabot
