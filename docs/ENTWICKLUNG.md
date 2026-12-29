@@ -581,36 +581,25 @@ dem Merge von `main` ins Repository (Issue #19). Das SVG ist gleichzeitig das
 Logo in der `README.md`.
 
 Beide liegen in `public/`, und das ist Bedingung, nicht Geschmack: die
-Teaser-Seite verweist **relativ** auf `rothenburg_digital.svg`. Liegt das SVG
-im Wurzelverzeichnis, funktioniert es nur so lange, wie nginx die Datei selbst
-ausliefert — sobald die App die Seite ausliefert, wären Logo und Favicon 404.
+Teaser-Seite verweist **relativ** auf `rothenburg_digital.svg`. Außerhalb von
+`public/` wären Logo und Favicon 404.
 
 > **Achtung, teuer gelernt:** Die Datei lag zuerst als `index.html` im
 > Wurzelverzeichnis — und **nginx hat sie auf dev ausgeliefert, statt die App
-> zu starten**. Bei Plesk zeigt der Document Root auf das App-Verzeichnis, und
-> nginx bedient vorhandene Dateien selbst, bevor Passenger überhaupt gefragt
-> wird. Auf localhost fällt das nicht auf, weil dort kein nginx davorsteht:
-> `next dev` beantwortet `/` immer aus `src/app/page.tsx`.
+> zu starten**. nginx bedient vorhandene Dateien im Document Root selbst, bevor
+> Passenger überhaupt gefragt wird. Auf localhost fällt das nicht auf, weil dort
+> kein nginx davorsteht: `next dev` beantwortet `/` immer aus `src/app/page.tsx`.
 >
-> Daraus zwei Regeln:
+> Seit 29.12.2026 zeigt der Document Root auf allen Umgebungen auf `public/`
+> statt auf das App-Verzeichnis (#163, siehe
+> [`DEPLOYMENT.md`](./DEPLOYMENT.md#server-vps-mit-plesk)). Daraus drei Regeln:
 >
-> 1. **Keine `index.html` (und generell keine ausliefernden Dateien) im
->    Wurzelverzeichnis.** Statisches gehört nach `public/`, von wo Next es
->    ausliefert.
-> 2. **Verhalten auf dev prüfen, nicht nur auf localhost.** Alles, was den
+> 1. **Keine `index.html` in `public/`.** Sie würde die App verdecken.
+> 2. **`public/` ist öffentlich.** Alles darin ist direkt abrufbar, alles
+>    außerhalb nur über die App.
+> 3. **Verhalten auf dev prüfen, nicht nur auf localhost.** Alles, was den
 >    Webserver betrifft — Doc-Root, Header, Weiterleitungen —, ist auf
 >    localhost unsichtbar.
->
-> Offene Frage dazu: welche weiteren Dateien im Wurzelverzeichnis nginx
-> ausliefert (`package.json`, `README.md`, `.env.example` …) und ob Dotfiles
-> zuverlässig gesperrt sind. Auf dev läuft der Test ins Basic-Auth (401) und
-> sagt damit nichts aus — mit Zugangsdaten oder gegen die öffentliche Domain
-> prüfen:
->
-> ```bash
-> curl -I -u USER:PASS https://dev.rothenburg.digital/package.json
-> curl -I https://rothenburg.digital/package.json
-> ```
 
 > **Kein Ordner `public/icons/` (#89).** Apache hat unter Plesk den
 > Standard-Alias `Alias /icons/ "/usr/share/apache2/icons/"` für seine
