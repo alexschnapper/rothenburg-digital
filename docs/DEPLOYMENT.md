@@ -229,6 +229,21 @@ Schritte testen, bevor diese Warnung entfernt wird.
 
 Start über Plesk → Node.js:
 
+- **Application Root** = App-Verzeichnis, **Document Root** = dessen Unterordner
+  `public` (#163):
+
+  | Umgebung | Application Root | Document Root |
+  |---|---|---|
+  | dev | `/dev.rothenburg.digital` | `/dev.rothenburg.digital/public` |
+  | staging | `/staging.rothenburg.digital` | `/staging.rothenburg.digital/public` |
+  | prod | `/httpdocs` | `/httpdocs/public` |
+
+  Der Webserver liefert vorhandene Dateien im Document Root selbst aus, bevor
+  die App gefragt wird. Zeigt er auf das App-Verzeichnis, sind auch interne
+  Dateien abrufbar. Prüfen nach jeder Änderung: `/package.json` und `/server.js`
+  liefern 404, `/` und `/teaser.html` laden, auf dev und staging kommt die
+  Passwortabfrage. Jeder Deploy ersetzt `public`, die Einstellung übersteht das
+  (am 29.12.2026 auf dev geprüft).
 - **Application Startup File** = `server.js` (Passenger-kompatibler Einstiegspunkt;
   `next start` funktioniert mit Passenger nicht direkt).
 - **Application Mode** = `production`. `development` schaltet in Passenger die
@@ -456,8 +471,8 @@ vertretbar, die Umstellung gehört aber in eine ruhige Zeit.
 3. **Mergen:** PR `staging` → `main` mergen. Auf dem Server ändert sich noch nichts.
 4. **Ausrollen:** Plesk → Git → **Deploy**. Ab jetzt fehlt die `index.html`, dafür
    liegt `server.js` im App-Verzeichnis.
-5. **Node-App einrichten:** Plesk → Node.js mit Application Root und Document Root
-   nach dem Muster von staging, Startup File `server.js`, Application Mode
+5. **Node-App einrichten:** Plesk → Node.js mit Application Root `/httpdocs` und
+   Document Root `/httpdocs/public`, Startup File `server.js`, Application Mode
    `production` und derselben Node-Version wie staging. Env:
    `LANDING_PAGE=teaser` und `LLM_PROVIDER=mistral`. Die Variablen müssen vor dem
    Start gesetzt sein.
@@ -469,7 +484,8 @@ vertretbar, die Umstellung gehört aber in eine ruhige Zeit.
    - `/rothenburg_digital.svg` liefert 200
    - `/api/chat` liefert 503
    - `/daten` und `/parken` liefern 404
-   - `/.env.production.local` und `/.git/config` liefern 403 oder 404
+   - `/package.json`, `/.env.production.local` und `/.git/config` liefern 403
+     oder 404
 8. **Automatik einschalten:** Deployment-Modus wieder auf **Automatisch**.
 
 **`MISTRAL_API_KEY` bleibt bis zum Livegang des Portals weg.** Der Teaser braucht
@@ -479,11 +495,10 @@ einem Produktionsbuild geprüft).
 
 **Zurück, falls Schritt 4 bis 7 scheitern:** Node.js deaktivieren und im
 Plesk-Dateimanager
-`public/teaser.html` als `index.html` und `public/rothenburg_digital.svg` ins
-App-Verzeichnis kopieren. nginx liefert dann wieder die statische Seite aus,
-danach in Ruhe die Ursache suchen. Vor dem nächsten Build beide Kopien entfernen,
-sonst verdecken sie die App. Eine `index.html` lässt sich **nicht vor** dem Merge
-ablegen: Sie ist auf `main` versioniert und wird beim Deploy mit entfernt.
+`public/teaser.html` als `public/index.html` kopieren. nginx liefert dann wieder
+die statische Seite aus, Logo, Farben und Schrift liegen schon daneben. Danach in
+Ruhe die Ursache suchen. Bevor die App wieder startet, die Kopie entfernen, sonst
+verdeckt sie die App.
 
 ### Release-Weg nach der Umstellung
 
@@ -612,11 +627,10 @@ Fünf Dinge, die dazugehören:
   `https://rothenburg.digital/`, ausgeliefert wird byte-genau die bisherige
   Seite. Umgesetzt in `src/proxy.ts` (in Next.js 16 der Nachfolger von
   `middleware.ts`).
-- **Nichts Ausliefernbares ins Wurzelverzeichnis.** Der Document Root zeigt auf
-  das App-Verzeichnis, und nginx bedient vorhandene Dateien selbst, bevor
-  Passenger gefragt wird. Eine `index.html` dort beschattet die App komplett —
-  siehe `docs/ENTWICKLUNG.md`, Abschnitt „Teaser-Seite und Doc-Root". Statische
-  Dateien gehören nach `public/`.
+- **Keine `index.html` in `public/`.** Der Document Root zeigt auf `public/`,
+  und nginx bedient vorhandene Dateien selbst, bevor Passenger gefragt wird.
+  Eine `index.html` dort beschattet die App komplett — siehe
+  `docs/ENTWICKLUNG.md`, Abschnitt „Teaser-Seite und Doc-Root".
 
 ## Key-Rotation
 
@@ -712,11 +726,10 @@ die App schreibt deshalb selbst mit: nur Tagessummen, als JSON-Datei
   `[usage] Verlauf: <Pfad>` ins Log — daran lässt sich prüfen, dass der Wert
   angekommen ist.
 - **Warum nicht der Default:** `.data/` im App-Verzeichnis übersteht zwar
-  einen Deploy (`scripts/server-receive.sh` tauscht nur `.next` und
-  `node_modules`). Bei Prod ist das App-Verzeichnis aber `httpdocs`; liegt das
-  Document Root nicht auf `httpdocs/public`, wäre die Datei per Web abrufbar.
-  Außerdem hängt es dann von den Einstellungen des Plesk-Git-Checkouts ab, ob
-  nicht versionierte Dateien erhalten bleiben.
+  einen Deploy (`scripts/server-receive.sh` tauscht nur `.next`, `node_modules` und
+  `public`). Es hängt dann aber von den Einstellungen des Plesk-Git-Checkouts
+  ab, ob nicht versionierte Dateien erhalten bleiben. Und nur solange der
+  Document Root auf `public` zeigt, ist die Datei nicht per Web abrufbar.
 - **Je Umgebung getrennt:** Jede Umgebung zählt nur ihren eigenen Verbrauch.
   Die öffentlich relevante Zahl ist die von Prod.
 - **Schätzung, keine Rechnung:** gerechnet mit den Listenpreisen aus
