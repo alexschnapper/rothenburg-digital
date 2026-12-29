@@ -477,6 +477,21 @@ Node-App auf Prod nimmt dieser Merge die Seite offline. Der Branch-Schutz
 verhindert das **nicht** — er blockiert nur direkte Pushes, nicht das Mergen
 eines PRs.
 
+## Abhängigkeiten
+
+- **Schwachstellen:** GitHub meldet bekannte Lücken sofort („Dependabot
+  alerts“, Repo-Einstellungen → Security). Dann zügig handeln: Branch von
+  `dev`, `npm audit` und `npm audit fix`, alle Prüfungen, danach über `staging`
+  nach `main`.
+- **Laufende Updates:** Dependabot öffnet dienstags einen gesammelten PR nach
+  `dev`, für GitHub Actions einmal im Monat (`.github/dependabot.yml`). Vor dem
+  Merge muss `verify` grün sein. Bei Next.js, React oder dem AI SDK zusätzlich
+  kurz auf dev nachsehen.
+- **Große Versionssprünge** (z. B. Tailwind 4, ESLint 10) schlägt Dependabot
+  nicht vor. Sie bekommen ein eigenes Issue.
+- **Keine automatischen Sicherheits-PRs:** Sie gingen immer nach `main`, vorbei
+  an `dev` und `staging`.
+
 ## Barrierefreiheit
 
 - `lang="de"`, semantisches HTML (`main`, `header`, `article`, `form`)

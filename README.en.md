@@ -107,6 +107,7 @@ npm run dev                  # http://localhost:3000
 
 * **Running locally, feature flags, project structure:** [`docs/ENTWICKLUNG.md`](./docs/ENTWICKLUNG.md) (German)
 * **Environment variables and deployment (Plesk/Passenger):** [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md) (German)
+* **Dependencies and security:** GitHub reports known vulnerabilities, Dependabot proposes regular updates as one pull request to `dev`. Process in [`docs/ENTWICKLUNG.md`](./docs/ENTWICKLUNG.md#abhängigkeiten), chat protection in [`docs/SICHERHEIT-PROMPTS.md`](./docs/SICHERHEIT-PROMPTS.md) (German)
 
 ---
 
