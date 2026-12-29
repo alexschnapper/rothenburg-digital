@@ -86,7 +86,7 @@ describe("toSafeLinkHref", () => {
 });
 
 describe("isInternalLinkHref", () => {
-  it.each(["/parken", "/essen-trinken", "/kosten", "/datenschutz"])("erlaubt %s", (href) => {
+  it.each(["/parken", "/essen-trinken", "/kosten", "/ueber", "/datenschutz"])("erlaubt %s", (href) => {
     expect(isInternalLinkHref(href)).toBe(true);
   });
 

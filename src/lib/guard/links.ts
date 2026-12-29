@@ -85,6 +85,7 @@ export const INTERNAL_LINK_PATHS = [
   "/notfall-hitze",
   "/kosten",
   "/projekte",
+  "/ueber",
   "/datenschutz",
 ] as const;
 

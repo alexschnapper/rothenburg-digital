@@ -31,6 +31,8 @@ export const SITE = {
  */
 export const INITIATIVE = {
   initiator: "Alexander Schnapper",
+  /** Öffentlicher Kontakt, steht auf `/ueber` (#183) */
+  email: "alexschnapper@gmail.com",
 } as const;
 
 /** Die Stadt als Herausgeberin der offenen Daten. */

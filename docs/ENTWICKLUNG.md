@@ -179,6 +179,7 @@ src/
 │   ├── essen-trinken/page.tsx # Gastronomie mit Öffnungsstatus (#27)
 │   ├── sehenswuerdigkeiten/page.tsx # Sehenswürdigkeiten (#44)
 │   ├── projekte/page.tsx    # Projektübersicht aus lib/projects.ts (#162)
+│   ├── ueber/page.tsx       # Über das Projekt (#183)
 │   ├── kosten/page.tsx      # öffentliche Kostenübersicht (#48)
 │   ├── not-found.tsx        # 404 mit Fakt zum Tag (#54)
 │   ├── error.tsx            # 500, global-error.tsx als Rückfallebene
