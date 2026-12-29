@@ -236,6 +236,13 @@ export function recordTokens(
   warnIfBudgetThresholdReached(state);
 }
 
+/**
+ * Token aus der Textlänge schätzen, wenn der Anbieter keine Zahlen liefert
+ * (abgebrochene Antwort). Drei Zeichen je Token ist für Deutsch eher zu hoch
+ * als zu niedrig gerechnet — fürs Budget die sichere Richtung.
+ */
+export const estimateTokens = (chars: number): number => Math.ceil(chars / 3);
+
 /** Tagesbudget erschöpft? Dann wird gar kein Modell mehr aufgerufen. */
 export function isBudgetExhausted(now = Date.now()): boolean {
   if (guard.dailyTokenBudget <= 0) return false;
