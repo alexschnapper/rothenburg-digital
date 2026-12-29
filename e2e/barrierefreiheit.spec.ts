@@ -46,5 +46,15 @@ for (const colorScheme of ["light", "dark"] as const) {
         expect(violations).toEqual([]);
       });
     }
+
+    // Nur mit Fokus sichtbar, deshalb oben nicht erfasst
+    test("Sprunglink mit Fokus", async ({ page }) => {
+      await page.goto("/projekte");
+      await page.keyboard.press("Tab");
+      await expect(page.locator(".skip-link")).toBeFocused();
+      const result = await new AxeBuilder({ page }).include(".skip-link").withTags(TAGS).analyze();
+      expect(result.violations.map((violation) => violation.id)).toEqual([]);
+      expect(result.passes.map((pass) => pass.id)).toContain("color-contrast-enhanced");
+    });
   });
 }

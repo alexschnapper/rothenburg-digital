@@ -5,7 +5,7 @@ import ExternalLink from "@/components/ExternalLink";
 import PageShell, { PROSE } from "@/components/PageShell";
 import { flags } from "@/lib/flags";
 import { chatEnabled } from "@/lib/landing";
-import { LlmConfigError, llmConfig } from "@/lib/llm/provider";
+import { llmConfigOrNull } from "@/lib/llm/provider";
 import { INTRO, TAGLINE } from "@/lib/site";
 import { WEBCAM_URL } from "@/lib/webcam";
 
@@ -15,25 +15,6 @@ import { WEBCAM_URL } from "@/lib/webcam";
 // Rebuild nötig) auf dem alten Anbieter stehen, obwohl /api/chat längst den
 // neuen benutzt. `force-dynamic` erzwingt Server-Rendering pro Anfrage.
 export const dynamic = "force-dynamic";
-
-/**
- * Anbieter und Verarbeitungsort für den Datenschutzhinweis (#18).
- *
- * Aus `llmConfig()` statt fest im Text: nach einem Providerwechsel (#12,
- * `LLM_PROVIDER`) ändert sich die Aussage automatisch mit, ohne dass hier
- * etwas angepasst werden muss. Ein Konfigurationsfehler soll die Seite nicht
- * zum Absturz bringen — `/api/chat` meldet ihn ohnehin beim ersten
- * Chat-Versuch.
- */
-function providerNotice(): { label: string; dataRegion: string } | null {
-  try {
-    const llm = llmConfig();
-    return { label: llm.label, dataRegion: llm.dataRegion };
-  } catch (error) {
-    if (!(error instanceof LlmConfigError)) throw error;
-    return null;
-  }
-}
 
 /**
  * Kachel zu einer Seite aus den offenen Daten der Stadt (#44).
@@ -252,7 +233,7 @@ export default function HomePage() {
               </span>
             </summary>
             <div className="flex flex-col gap-4 px-4 pb-4">
-              <PrivacyNotice provider={providerNotice()} />
+              <PrivacyNotice provider={llmConfigOrNull()} />
               <Chat />
             </div>
           </details>
