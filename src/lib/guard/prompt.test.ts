@@ -21,7 +21,8 @@ describe("systemPrompt: Betreiber und Finanzierung", () => {
 
   it("nennt die private Finanzierung und verbietet Vermutungen", () => {
     expect(prompt).toContain(FUNDING_TEXT);
-    expect(FUNDING_TEXT).toContain("Privatperson");
+    expect(FUNDING_TEXT).toContain("Alexander Schnapper privat");
+    expect(FUNDING_TEXT).not.toContain("Zusammenarbeit");
     expect(FUNDING_TEXT).toContain("nicht die Stadt");
     expect(prompt).toContain("keine städtischen Mittel");
   });

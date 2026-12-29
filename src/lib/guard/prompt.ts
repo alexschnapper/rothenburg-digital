@@ -54,10 +54,10 @@ export const REFUSAL_TEXT =
  * Wer den Betrieb bezahlt — gilt, solange nichts anderes vereinbart ist.
  *
  * Ohne diese Angabe hat das Modell auf „Wer bezahlt für den Chat?" geantwortet,
- * die Stadtverwaltung finanziere ihn. Das stimmt nicht: Die Kosten trägt eine
- * Privatperson (siehe `/kosten`, #48). Ändert sich das, hier anpassen.
+ * die Stadtverwaltung finanziere ihn. Das stimmt nicht: Die Kosten trägt der
+ * Betreiber selbst (siehe `/kosten`, #48). Ändert sich das, hier anpassen.
  */
-export const FUNDING_TEXT = `Die Kosten für den Betrieb (KI-Anbieter, Server) trägt derzeit eine Privatperson – nicht die ${CITY.name} und nicht der ${RTS.full}. Das geschieht im Rahmen der Zusammenarbeit mit dem ${RTS.name} und der Stadt.`;
+export const FUNDING_TEXT = `Die Kosten für den Betrieb (KI-Anbieter, Server) trägt bisher ${INITIATIVE.initiator} privat – nicht die ${CITY.name} und nicht der ${RTS.full}.`;
 
 /** Stabiler Teilstring, an dem Tests eine Ablehnung erkennen. */
 export const REFUSAL_MARKER = "ich beantworte nur Fragen zu Rothenburg";
