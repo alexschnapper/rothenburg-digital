@@ -29,6 +29,7 @@ test.describe("Datenschutzseite", () => {
       page.getByRole("heading", { name: "Protokollierung der Missbrauchs-Abwehr" }),
     ).toBeVisible();
     await expect(page.getByText("keine echte IP-Adresse")).toBeVisible();
+    await expect(page.getByText(/zuständigen Stelle der Stadt Rothenburg/)).toBeVisible();
   });
 
   test("Zurück-Link führt wieder zur Startseite", async ({ page }) => {

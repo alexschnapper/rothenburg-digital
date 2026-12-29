@@ -7,7 +7,7 @@ import PageShell, { SIDE_BY_SIDE } from "@/components/PageShell";
 import { guard } from "@/lib/guard/config";
 import { chatEnabled } from "@/lib/landing";
 import { costEur } from "@/lib/llm/pricing";
-import { LlmConfigError, llmConfig } from "@/lib/llm/provider";
+import { llmConfigOrNull } from "@/lib/llm/provider";
 import { usageSummary, type UsageTotals } from "@/lib/usage/history";
 import {
   MISTRAL_INCLUDED_MONTHLY_EUR,
@@ -72,19 +72,9 @@ function StatTile({ label, totals }: { label: string; totals: UsageTotals }) {
   );
 }
 
-function modelInfo() {
-  try {
-    const llm = llmConfig();
-    return { label: llm.label, modelId: llm.modelId, price: llm.price, usdToEur: llm.usdToEur };
-  } catch (error) {
-    if (!(error instanceof LlmConfigError)) throw error;
-    return null;
-  }
-}
-
 export default function KostenPage() {
   const summary = usageSummary();
-  const model = modelInfo();
+  const model = llmConfigOrNull();
   const maxDaily = Math.max(...summary.daily.map((day) => day.costEur), 0);
   const since = summary.since
     ? new Date(`${summary.since}T12:00:00Z`).toLocaleDateString("de-DE")

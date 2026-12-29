@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import ChatOffNotice from "@/components/ChatOffNotice";
-import LegalFooter from "@/components/LegalFooter";
+import PageShell from "@/components/PageShell";
 import { chatEnabled } from "@/lib/landing";
-import { LlmConfigError, llmConfig } from "@/lib/llm/provider";
+import { llmConfigOrNull } from "@/lib/llm/provider";
 import { CITY } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -17,30 +17,15 @@ export const metadata: Metadata = {
 // Problem ohne force-dynamic.
 export const dynamic = "force-dynamic";
 
-/** Siehe dieselbe Herleitung in src/app/page.tsx (#18). */
-function providerInfo(): { label: string; dataRegion: string } | null {
-  try {
-    const llm = llmConfig();
-    return { label: llm.label, dataRegion: llm.dataRegion };
-  } catch (error) {
-    if (!(error instanceof LlmConfigError)) throw error;
-    return null;
-  }
-}
-
 export default function DatenschutzPage() {
-  const provider = providerInfo();
+  const provider = llmConfigOrNull();
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-2xl flex-col gap-6 px-4 py-8">
-      <header className="flex flex-col gap-2">
-        <Link href="/" className="text-sm underline text-muted">
-          &larr; Zur Startseite
-        </Link>
-        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-          Datenschutz beim Chat
-        </h1>
-        <p className="text-sm text-muted sm:text-base">
+    <PageShell
+      width="narrow"
+      title="Datenschutz beim Chat"
+      intro={
+        <>
           Diese Seite beschreibt, was mit Ihren Eingaben im Chat-Portal
           passiert — technisch und konkret, nicht als allgemeine
           Datenschutzerklärung. Für Anbieterkennzeichnung und rechtliche
@@ -55,16 +40,17 @@ export default function DatenschutzPage() {
             <span className="sr-only"> (öffnet in neuem Tab)</span>
           </a>
           .
-        </p>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-6 text-sm sm:text-base">
         {!chatEnabled() && (
           <ChatOffNotice>
             Eingaben werden derzeit nicht verarbeitet und nicht an einen KI-Anbieter
             übermittelt. Die Angaben unten gelten, sobald er wieder eingeschaltet ist.
           </ChatOffNotice>
         )}
-      </header>
 
-      <main id="main-content" className="flex flex-col gap-6 text-sm sm:text-base">
         <section aria-labelledby="anbieter-heading" className="flex flex-col gap-2">
           <h2 id="anbieter-heading" className="text-lg font-bold">
             Anbieter und Verarbeitungsort
@@ -149,15 +135,11 @@ export default function DatenschutzPage() {
           <p>
             Der Assistent ist eine Software auf Basis eines Sprachmodells und
             kann sich irren — etwa bei Öffnungszeiten, Gebühren oder Fristen.
-            Verbindlich ist immer die Auskunft der zuständigen Stelle der
+            Verbindlich ist immer die Auskunft der zuständigen Stelle der{" "}
             {CITY.name}, nicht die Antwort des Chats.
           </p>
         </section>
-      </main>
-
-      <footer className="mt-auto flex flex-col gap-3 border-t border-[color:var(--color-border)] pt-4 text-xs text-muted sm:text-sm">
-        <LegalFooter />
-      </footer>
-    </div>
+      </div>
+    </PageShell>
   );
 }
