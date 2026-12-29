@@ -29,4 +29,8 @@ describe("bugReportUrl", () => {
     expect(param("seite")).toBe("/parken");
     expect(url.toString()).not.toContain("meine-adresse");
   });
+
+  it("lässt den Zeitpunkt weg, solange er nicht feststeht", () => {
+    expect(new URL(bugReportUrl({ code: 404 })).searchParams.has("zeitpunkt")).toBe(false);
+  });
 });
