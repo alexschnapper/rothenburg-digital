@@ -13,7 +13,8 @@ test.describe("Sehenswürdigkeiten", () => {
   test("zeigt Gruppen mit Quelle oder einen Hinweis bei Ausfall", async ({ page }) => {
     await page.goto("/sehenswuerdigkeiten");
 
-    const unavailable = page.getByRole("status");
+    // nur im Inhalt: `next dev` zeigt daneben eine eigene Statusanzeige
+    const unavailable = page.getByRole("main").getByRole("status");
     const group = page.getByRole("heading", { name: /^Türme, Tore und Stadtmauer/ });
     await expect(unavailable.or(group)).toBeVisible();
 

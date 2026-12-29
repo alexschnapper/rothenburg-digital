@@ -15,9 +15,10 @@ import { HIDDEN_PATH, TEASER_PATH, landingMode } from "@/lib/landing";
  * Umschalten braucht also keinen Rebuild — und beide Varianten bleiben statisch
  * optimierbar.
  *
- * Der Datenbereich (`/daten` mit Feeds und Exporten, dazu die Themenseiten) ist
- * im Teaser-Modus nicht erreichbar: Er wird auf einen Pfad ohne Route
- * umgeschrieben, Next antwortet dann mit der normalen 404-Seite.
+ * Der Datenbereich (`/daten` mit Feeds und Exporten, dazu die Themenseiten) und
+ * die Projektübersicht sind im Teaser-Modus nicht erreichbar: Sie werden auf
+ * einen Pfad ohne Route umgeschrieben, Next antwortet dann mit der normalen
+ * 404-Seite.
  *
  * In Next.js 16 heißt diese Datei `proxy.ts` (vormals `middleware.ts`).
  */
@@ -42,6 +43,7 @@ export const config = {
     "/essen-trinken/:path*",
     "/notfall-hitze/:path*",
     "/parken/:path*",
+    "/projekte/:path*",
     "/sehenswuerdigkeiten/:path*",
   ],
 };

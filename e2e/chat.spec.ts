@@ -152,7 +152,7 @@ test.describe("Chat", () => {
     await textarea.fill("Wann hat das Bürgerbüro geöffnet?");
     await page.getByRole("button", { name: "Senden" }).click();
 
-    await expect(page.getByRole("status")).toHaveText("Antwort wird geschrieben…");
+    await expect(page.getByRole("main").getByRole("status")).toHaveText("Antwort wird geschrieben…");
     await expect(textarea).toBeDisabled();
 
     await expect(

@@ -5,7 +5,7 @@
 
   **Open data for Rothenburg ob der Tauber – checked, completed, ready to be reused.**
 
-  *A proof of concept by OK Lab Rothenburg (in the process of being founded) – an initiative of Alexander Schnapper.*
+  *An independent civic tech initiative by Alexander Schnapper.*
 
   🇬🇧 English · [🇩🇪 Deutsch](./README.md)
 
@@ -21,19 +21,19 @@
 
 ### 🧪 About the project
 
-**rothenburg.digital** is a civic tech project by **OK Lab Rothenburg (in the process of being founded)**, initiated and developed by Alexander Schnapper. It works on the foundation that every serious digital application depends on: **a reliable data basis.**
+**rothenburg.digital** is an independent civic tech initiative, founded and developed by Alexander Schnapper. It works on the foundation that every serious digital application depends on: **a reliable data basis.**
 
 The project is deliberately **not another island platform**. It supports existing systems and providers:
 
 * **🔎 Making the state of the data visible:** All open datasets published by the city are checked regularly and automatically – for completeness, timeliness, licences and plausibility. The findings are public and go back to the data owners as factual feedback.
 * **🔌 Giving data back:** What is prepared here (verified coordinates, readable opening hours, clean addresses) is provided in open standard formats so that existing systems can adopt it – for example the **RTS-Graph** of the Rothenburg Tourism Service (RTS), a social knowledge graph, **Land.Open.Data** or tourism platforms.
-* **📡 Creating evidence where there is none:** Where no data exists, OK Lab Rothenburg (in the process of being founded) tests open LoRaWAN sensors – open, reproducible and transferable to other municipalities.
+* **📡 Creating evidence where there is none:** Where no data exists, rothenburg.digital tests open LoRaWAN sensors – open, reproducible and transferable to other municipalities.
 
 The project is **100 % open source (GPLv3)**, GDPR-compliant and runs on independent servers in Germany.
 
 🔗 **Website:** [https://rothenburg.digital/](https://rothenburg.digital/)
 
-> **Role:** rothenburg.digital is not an official tourism website and not a competitor to [rothenburg-tourismus.de](https://www.rothenburg-tourismus.de/). As an independent initiative of OK Lab Rothenburg (in the process of being founded), we test new open interfaces and data formats (among others for Land.Open.Data) to make accessibility, heat protection and urban sensing work in practice.
+> **Role:** rothenburg.digital is not an official tourism website and not a competitor to [rothenburg-tourismus.de](https://www.rothenburg-tourismus.de/). As an independent initiative, we test new open interfaces and data formats (among others for Land.Open.Data) to make accessibility, heat protection and urban sensing work in practice.
 
 ---
 
@@ -62,7 +62,7 @@ The project is **100 % open source (GPLv3)**, GDPR-compliant and runs on indepen
 
 ### 🌱 Pilots 2027
 
-Planned pilots within OK Lab Rothenburg (in the process of being founded) – not implemented yet:
+Planned pilots – not implemented yet. All projects and their status are listed on the `/projekte` page (German).
 
 1. **🌳 Tree sensing and city gardening (soil moisture / watering dashboard):** make drought stress on young city trees visible and optimise watering rounds, modelled on *Gieß den Kiez* (Berlin) or projects in Leipzig and Stuttgart. Capacitive soil moisture and temperature sensors via LoRaWAN.
 2. **🌡️ Microclimate and heat hotspots (DIY environmental sensors):** compare the real microclimate of the narrow, sealed old town with cold-air corridors (Burggarten, Taubertal). Sensor.Community hardware or LoRaWAN weather stations. Basis for heat protection measures and a later "cool route".
@@ -112,7 +112,7 @@ npm run dev                  # http://localhost:3000
 
 ### 🤝 Get involved
 
-OK Lab Rothenburg (in the process of being founded) lives from participation. We welcome contributors, ideas and suggestions from residents, local initiatives, schools and open source enthusiasts – with code, sensor or gateway locations, or feedback on accessibility:
+rothenburg.digital lives from participation. We welcome contributors, ideas and suggestions from residents, local initiatives, schools and open source enthusiasts – with code, sensor or gateway locations, or feedback on accessibility:
 
 * 💡 **Suggest ideas:** open a [GitHub issue](https://github.com/alexschnapper/rothenburg-digital/issues) with the label `community-proposal`.
 * 🐛 **Report bugs:** please use the [issue tracker](https://github.com/alexschnapper/rothenburg-digital/issues).
@@ -121,7 +121,7 @@ OK Lab Rothenburg (in the process of being founded) lives from participation. We
 
 ### ⚖️ Disclaimer and licence
 
-rothenburg.digital is a proof of concept by OK Lab Rothenburg (in the process of being founded) – an independent open source initiative, conceived and developed by **Alexander Schnapper**.
+rothenburg.digital is an independent open source initiative, founded and developed by **Alexander Schnapper**.
 *Not an official offering of the city of Rothenburg ob der Tauber or the Rothenburg Tourism Service (RTS) – open to dialogue and cooperation.*
 
 The source code is licensed under the [GNU General Public License v3.0 (GPLv3)](./LICENSE).
