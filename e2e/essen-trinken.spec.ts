@@ -21,7 +21,8 @@ test.describe("Essen & Trinken", () => {
   }) => {
     await page.goto("/essen-trinken");
 
-    const unavailable = page.getByRole("status");
+    // nur im Inhalt: `next dev` zeigt daneben eine eigene Statusanzeige
+    const unavailable = page.getByRole("main").getByRole("status");
     const listHeading = page.getByRole("heading", { name: /^Betriebe/ });
     await expect(unavailable.or(listHeading)).toBeVisible();
 

@@ -22,7 +22,8 @@ test.describe("Parken & E-Laden", () => {
   }) => {
     await page.goto("/parken");
 
-    const unavailable = page.getByRole("status");
+    // nur im Inhalt: `next dev` zeigt daneben eine eigene Statusanzeige
+    const unavailable = page.getByRole("main").getByRole("status");
     const parkingHeading = page.getByRole("heading", { name: /^Parkplätze/ });
     await expect(unavailable.or(parkingHeading)).toBeVisible();
 
