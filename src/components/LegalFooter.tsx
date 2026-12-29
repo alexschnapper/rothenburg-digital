@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { buildSha } from "@/lib/buildInfo";
+import { landingMode } from "@/lib/landing";
 import { ABOUT, ROLE_DISCLAIMER, SITE } from "@/lib/site";
 
 /**
@@ -42,7 +43,17 @@ export default function LegalFooter() {
             </a>
           )}
         </span>
-        <nav aria-label="Rechtliche Hinweise" className="flex gap-2">
+        <nav aria-label="Projekt und rechtliche Hinweise" className="flex flex-wrap gap-2">
+          {/* Im Teaser-Modus ist /projekte verborgen (src/proxy.ts), /kosten und
+              /datenschutz sind offen: dort kein Link ins Leere. */}
+          {landingMode() !== "teaser" && (
+            <>
+              <Link href="/projekte" className="underline">
+                Projekte
+              </Link>
+              <span aria-hidden="true">&bull;</span>
+            </>
+          )}
           <a
             href="https://alexander-schnapper.de/impressum"
             target="_blank"

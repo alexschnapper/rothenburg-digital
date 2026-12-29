@@ -19,6 +19,7 @@ const PAGES = [
   "/parken",
   "/notfall-hitze",
   "/kosten",
+  "/projekte",
   "/datenschutz",
   "/teaser.html",
   "/gibt-es-nicht",

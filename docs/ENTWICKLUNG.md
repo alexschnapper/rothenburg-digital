@@ -115,9 +115,9 @@ if (isEnabled("sensorCommunity")) { /* … */ }
 ## Projektangaben an einer Stelle (#115)
 
 Namen, Rollen und Adressen, die immer wieder vorkommen, stehen in
-`src/lib/site.ts`: Projektname und Adressen (`SITE`), die Initiative
-(`INITIATIVE`, „OK Lab Rothenburg (in Gründung)“), die Stadt (`CITY`), der
-Rothenburg Tourismus Service (RTS) samt RTS-Graph (`RTS`), dazu die
+`src/lib/site.ts`: Projektname und Adressen (`SITE`), wer dahintersteht
+(`INITIATIVE`), die Stadt (`CITY`), der Rothenburg Tourismus Service (RTS)
+samt RTS-Graph (`RTS`), dazu die
 Rollenabgrenzung (`ROLE_DISCLAIMER`) und der Satz zum Projekt (`ABOUT`).
 Seiten, Footer, Feeds, DCAT-Katalog, Chat-Prompt und Fehlermeldungen beziehen
 sie von dort.
@@ -133,7 +133,9 @@ sie von dort.
 3. Im Code meldet der Check außerdem feste Namen wie „Stadt Rothenburg ob der
    Tauber“ oder die GitHub-Adresse außerhalb von `site.ts`.
 
-**Schreibweisen:** „OK Lab Rothenburg (in Gründung)“ bis zur Gründung;
+**Schreibweisen:** rothenburg.digital ist eine eigenständige Initiative. Das
+„OK Lab Rothenburg (in Gründung)“ ist möglicher Partner, nie Träger (#161), und
+heißt bis zur Gründung immer so. Dazu
 „Rothenburg Tourismus Service (RTS)“, nie die Abkürzung allein (erlaubt bleiben
 „RTS-Graph“ und das Feature-Flag). Release-Notes unter `docs/releases/`
 bleiben, wie sie waren.
@@ -175,6 +177,7 @@ src/
 │   ├── parken/page.tsx      # Parken & E-Laden aus offenen Daten (#6)
 │   ├── essen-trinken/page.tsx # Gastronomie mit Öffnungsstatus (#27)
 │   ├── sehenswuerdigkeiten/page.tsx # Sehenswürdigkeiten (#44)
+│   ├── projekte/page.tsx    # Projektübersicht aus lib/projects.ts (#162)
 │   ├── kosten/page.tsx      # öffentliche Kostenübersicht (#48)
 │   ├── not-found.tsx        # 404 mit Fakt zum Tag (#54)
 │   ├── error.tsx            # 500, global-error.tsx als Rückfallebene
@@ -580,6 +583,8 @@ ausliefert — sobald die App die Seite ausliefert, wären Logo und Favicon 404.
 
 ## Weiterführend
 
+- [`PROJEKTE.md`](./PROJEKTE.md) — Projekte unter dem Dach, Status, wann eines
+  eigenständig wird
 - [`DEPLOYMENT.md`](./DEPLOYMENT.md) — Umgebungsvariablen, Plesk/Passenger,
   Key-Rotation
 - [`SICHERHEIT-PROMPTS.md`](./SICHERHEIT-PROMPTS.md) — Bedrohungsmodell,
