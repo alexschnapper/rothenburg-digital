@@ -179,7 +179,12 @@ export default function HomePage() {
             </div>
           </div>
           <p className="text-base font-bold text-brand sm:text-lg">{TAGLINE}</p>
-          <p className="text-sm text-muted sm:text-base">{INTRO}</p>
+          <p className="text-sm text-muted sm:text-base">
+            {INTRO}{" "}
+            <Link href="/ueber" className="underline">
+              Mehr über das Projekt
+            </Link>
+          </p>
         </header>
       }
       footer={

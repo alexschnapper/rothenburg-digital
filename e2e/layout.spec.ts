@@ -15,6 +15,7 @@ const PAGES = [
   "/notfall-hitze",
   "/kosten",
   "/projekte",
+  "/ueber",
 ];
 
 /** Breite eines Elements in CSS-Pixeln */

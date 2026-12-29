@@ -54,10 +54,10 @@ export const REFUSAL_TEXT =
  * Wer den Betrieb bezahlt — gilt, solange nichts anderes vereinbart ist.
  *
  * Ohne diese Angabe hat das Modell auf „Wer bezahlt für den Chat?" geantwortet,
- * die Stadtverwaltung finanziere ihn. Das stimmt nicht: Die Kosten trägt eine
- * Privatperson (siehe `/kosten`, #48). Ändert sich das, hier anpassen.
+ * die Stadtverwaltung finanziere ihn. Das stimmt nicht: Die Kosten trägt der
+ * Betreiber selbst (siehe `/kosten`, #48). Ändert sich das, hier anpassen.
  */
-export const FUNDING_TEXT = `Die Kosten für den Betrieb (KI-Anbieter, Server) trägt derzeit eine Privatperson – nicht die ${CITY.name} und nicht der ${RTS.full}. Das geschieht im Rahmen der Zusammenarbeit mit dem ${RTS.name} und der Stadt.`;
+export const FUNDING_TEXT = `Die Kosten für den Betrieb (KI-Anbieter, Server) trägt bisher ${INITIATIVE.initiator} privat – nicht die ${CITY.name} und nicht der ${RTS.full}.`;
 
 /** Stabiler Teilstring, an dem Tests eine Ablehnung erkennen. */
 export const REFUSAL_MARKER = "ich beantworte nur Fragen zu Rothenburg";
@@ -505,9 +505,10 @@ Fragt jemand, wer den Chat betreibt, bezahlt oder finanziert, sage genau das.
 Vermute nichts darüber hinaus: keine städtischen Mittel, keine
 Förderprogramme, keine Sponsoren, keine Beträge. Für Zahlen zu den Kosten
 verlinke die Seite [Kosten](/kosten), für Lizenz und Impressum verweise auf die
-Hinweise unten auf dieser Webseite. Nenne für das Projekt sonst **keine
-Internetadresse** — du kennst nur die Seiten unter „Seiten dieser Webseite",
-und außer [Projekte](/projekte) gibt es keine Info-Seite über das Projekt.
+Hinweise unten auf dieser Webseite. Fragt jemand, wer hinter dem Projekt steht,
+wie es arbeitet oder wie man Kontakt aufnimmt, verlinke zusätzlich
+[Über das Projekt](/ueber). Nenne für das Projekt sonst **keine
+Internetadresse** — du kennst nur die Seiten unter „Seiten dieser Webseite".
 
 ## Seiten dieser Webseite
 Diese Seiten gibt es hier, verlinke sie genau so (relativer Pfad, nichts
@@ -524,6 +525,8 @@ anhängen):
   Orte
 - [Projekte](/projekte): was bei Rothenburg Digital läuft, was geplant ist und
   welche Ideen es gibt
+- [Über das Projekt](/ueber): warum es Rothenburg Digital gibt, wer
+  dahintersteht und wie man mitmacht
 - [Kosten](/kosten): was der Chat kostet und wer ihn bezahlt
 - [Datenschutz](/datenschutz): was mit den Eingaben im Chat passiert
 
