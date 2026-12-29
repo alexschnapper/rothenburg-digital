@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import DataNotice, { DataUnavailable } from "@/components/DataNotice";
 import ExternalLink from "@/components/ExternalLink";
 import PageShell, { CARD_GRID } from "@/components/PageShell";
 import FeedJsonLd from "@/components/FeedJsonLd";
@@ -124,17 +125,9 @@ export default async function EinkaufenPage() {
       }
     >
       {!data ? (
-        <p
-          role="status"
-          className="max-w-3xl rounded-lg border border-[color:var(--color-border)] border-l-4 border-l-brand bg-[color:var(--color-muted)] px-4 py-3 text-sm"
-        >
-          Die Daten sind gerade nicht abrufbar. Bitte versuchen Sie es später
-          noch einmal oder informieren Sie sich auf{" "}
-          <ExternalLink href="https://www.rothenburg-tourismus.de">
-            rothenburg-tourismus.de
-          </ExternalLink>
-          .
-        </p>
+        <DataUnavailable />
+      ) : data.shops.length === 0 ? (
+        <DataNotice>In den offenen Daten ist derzeit kein Geschäft eingetragen.</DataNotice>
       ) : (
         GROUPS.map(({ group, title, intro }) => {
           const entries = data.shops

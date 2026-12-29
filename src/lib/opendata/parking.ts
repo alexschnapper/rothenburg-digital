@@ -3,11 +3,12 @@ import { z } from "zod";
 import { cleanDescription } from "@/lib/guard/external";
 import { isAllowedLinkHref, toSafeLinkHref } from "@/lib/guard/links";
 import type { PlaceRef } from "@/lib/opendata/attribution";
-import { loadDataset, type Dataset } from "@/lib/opendata/bydata";
+import { loadDatasetOrNull, type Dataset } from "@/lib/opendata/bydata";
 import {
   address,
   coordinates,
   list,
+  missingSource,
   osmUrl,
   sourceOf,
   text,
@@ -75,6 +76,8 @@ export type Place = {
 export type ParkingData = {
   parking: Place[];
   charging: Place[];
+  /** Bei einem Teilausfall: was gerade nicht abrufbar ist (#163). */
+  missing?: "parking" | "charging";
   /** Je Datensatz eigener Stand, z. B. `2026-10-22`. */
   sources: SourceInfo[];
 };
@@ -128,28 +131,32 @@ export function toPlaces(items: unknown[]): Place[] {
     .sort(byLabel);
 }
 
-export function toParkingData(parking: Dataset, charging: Dataset): ParkingData {
+const PARKING_LABEL = "Parkplätze und Wohnmobilstellplätze";
+const CHARGING_LABEL = "E-Ladesäulen";
+
+export function toParkingData(parking: Dataset | null, charging: Dataset | null): ParkingData {
   return {
-    parking: toPlaces(parking.items),
-    charging: toPlaces(charging.items),
+    parking: toPlaces(parking?.items ?? []),
+    charging: toPlaces(charging?.items ?? []),
+    ...(!parking ? { missing: "parking" } : !charging ? { missing: "charging" } : {}),
     sources: [
-      sourceOf(parking, "Parkplätze und Wohnmobilstellplätze"),
-      sourceOf(charging, "E-Ladesäulen"),
+      parking
+        ? sourceOf(parking, PARKING_LABEL)
+        : missingSource(PARKING_DATASET, PARKING_LABEL),
+      charging
+        ? sourceOf(charging, CHARGING_LABEL)
+        : missingSource(CHARGING_DATASET, CHARGING_LABEL),
     ],
   };
 }
 
-/** Beide Datensätze laden; `null`, wenn einer davon nicht verfügbar ist. */
+/** Beide Datensätze laden; `null` nur, wenn keiner von beiden verfügbar ist. */
 export async function loadParkingData(): Promise<ParkingData | null> {
-  try {
-    const [parking, charging] = await Promise.all([
-      loadDataset(PARKING_DATASET),
-      loadDataset(CHARGING_DATASET),
-    ]);
-    return toParkingData(parking, charging);
-  } catch {
-    return null;
-  }
+  const [parking, charging] = await Promise.all([
+    loadDatasetOrNull(PARKING_DATASET),
+    loadDatasetOrNull(CHARGING_DATASET),
+  ]);
+  return parking || charging ? toParkingData(parking, charging) : null;
 }
 
 /**
@@ -214,11 +221,13 @@ function placeLine(place: Place): string {
 export function parkingPromptData(data: ParkingData): string {
   return [
     "Parkplätze und Wohnmobilstellplätze:",
-    ...data.parking.map(placeLine),
+    ...(data.missing === "parking"
+      ? ["- gerade nicht abrufbar"]
+      : data.parking.map(placeLine)),
     "",
     "Öffentliche E-Ladesäulen:",
     ...(data.charging.length > 0
       ? data.charging.map(placeLine)
-      : ["- keine Einträge"]),
+      : [data.missing === "charging" ? "- gerade nicht abrufbar" : "- keine Einträge"]),
   ].join("\n");
 }

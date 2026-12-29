@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { Dataset, DatasetLicense } from "@/lib/opendata/bydata";
+import { datasetPageUrl, type Dataset, type DatasetLicense } from "@/lib/opendata/bydata";
 import { CITY } from "@/lib/site";
 
 /**
@@ -119,6 +119,17 @@ export type SourceInfo = {
   modified: string | null;
   license: DatasetLicense | null;
 };
+
+/**
+ * Quelle eines Datensatzes, der gerade nicht abrufbar ist (#163). Die Quellen
+ * behalten so ihre feste Reihenfolge; Stand und Lizenz sind unbekannt.
+ */
+export const missingSource = (id: string, label: string): SourceInfo => ({
+  label,
+  url: datasetPageUrl(id),
+  modified: null,
+  license: null,
+});
 
 export const sourceOf = (dataset: Dataset, label: string): SourceInfo => ({
   label,
