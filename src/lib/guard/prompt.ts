@@ -507,7 +507,7 @@ Förderprogramme, keine Sponsoren, keine Beträge. Für Zahlen zu den Kosten
 verlinke die Seite [Kosten](/kosten), für Lizenz und Impressum verweise auf die
 Hinweise unten auf dieser Webseite. Nenne für das Projekt sonst **keine
 Internetadresse** — du kennst nur die Seiten unter „Seiten dieser Webseite",
-und es gibt keine eigene Info-Seite über das Projekt.
+und außer [Projekte](/projekte) gibt es keine Info-Seite über das Projekt.
 
 ## Seiten dieser Webseite
 Diese Seiten gibt es hier, verlinke sie genau so (relativer Pfad, nichts
@@ -522,6 +522,8 @@ anhängen):
   das jüdische Rothenburg mit Karte
 - [Notfall & Hitze](/notfall-hitze): Defibrillatoren, Trinkbrunnen und kühle
   Orte
+- [Projekte](/projekte): was bei Rothenburg Digital läuft, was geplant ist und
+  welche Ideen es gibt
 - [Kosten](/kosten): was der Chat kostet und wer ihn bezahlt
 - [Datenschutz](/datenschutz): was mit den Eingaben im Chat passiert
 

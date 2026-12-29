@@ -60,7 +60,7 @@ Das Projekt entsteht zu **100 % quelloffen (GPLv3)**, DSGVO-konform und wird auf
 
 ### 🌱 Pilot-Stränge 2027
 
-Geplante Piloten – noch nicht umgesetzt:
+Geplante Piloten – noch nicht umgesetzt. Alle Projekte mit ihrem Stand stehen auf der Seite `/projekte`; wie neue dazukommen und wann eines eigenständig wird, erklärt [`docs/PROJEKTE.md`](./docs/PROJEKTE.md).
 
 1. **🌳 Baum-Sensorik & Stadtgärtnerei (Bodenfeuchte / Gieß-Dashboard)**
    * **Ziel:** Trockenstress an städtischen Jungbäumen sichtbar machen und Bewässerungsfahrten optimieren – nach Vorbildern wie *Gieß den Kiez* (Berlin) oder Projekten in Leipzig und Stuttgart.
