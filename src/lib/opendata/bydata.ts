@@ -40,6 +40,11 @@ export const datasetIdFromPage = (url: string): string | null =>
 
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 const TIMEOUT_MS = 8000;
+/**
+ * Pause nach einem gescheiterten Abruf (#163). Ohne sie wartet bei einem
+ * hängenden bydata jeder Seitenaufruf erneut das volle Zeitlimit ab.
+ */
+const RETRY_AFTER_MS = 60 * 1000;
 /** Die größte Datei der Stadt (Top Events) hat gut 500 KB. */
 const MAX_BYTES = 2 * 1024 * 1024;
 
@@ -186,6 +191,7 @@ async function fetchDataset(id: string): Promise<Dataset> {
 
 const cache = new Map<string, { dataset: Dataset; expires: number }>();
 const pending = new Map<string, Promise<Dataset>>();
+const failed = new Map<string, { error: unknown; until: number }>();
 
 /**
  * Datensatz laden, mit Zwischenspeicher. Wirft nur, wenn weder ein frischer
@@ -194,6 +200,12 @@ const pending = new Map<string, Promise<Dataset>>();
 export async function loadDataset(id: string): Promise<Dataset> {
   const cached = cache.get(id);
   if (cached && cached.expires > Date.now()) return cached.dataset;
+
+  const failure = failed.get(id);
+  if (failure && failure.until > Date.now()) {
+    if (cached) return cached.dataset;
+    throw failure.error;
+  }
 
   // Gleichzeitige Anfragen teilen sich einen Abruf.
   let request = pending.get(id);
@@ -205,11 +217,25 @@ export async function loadDataset(id: string): Promise<Dataset> {
   try {
     const dataset = await request;
     cache.set(id, { dataset, expires: Date.now() + CACHE_TTL_MS });
+    failed.delete(id);
     return dataset;
   } catch (error) {
     console.error(`[opendata] ${id}:`, error);
+    failed.set(id, { error, until: Date.now() + RETRY_AFTER_MS });
     if (cached) return cached.dataset;
     throw error;
+  }
+}
+
+/**
+ * Wie `loadDataset`, aber `null` statt eines Fehlers — für Seiten mit mehreren
+ * Datensätzen, die bei einem Teilausfall den Rest zeigen (#163).
+ */
+export async function loadDatasetOrNull(id: string): Promise<Dataset | null> {
+  try {
+    return await loadDataset(id);
+  } catch {
+    return null;
   }
 }
 
@@ -217,4 +243,5 @@ export async function loadDataset(id: string): Promise<Dataset> {
 export function clearDatasetCache(): void {
   cache.clear();
   pending.clear();
+  failed.clear();
 }

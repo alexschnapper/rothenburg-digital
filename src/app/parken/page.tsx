@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import DataNotice, { DataUnavailable } from "@/components/DataNotice";
 import ExternalLink from "@/components/ExternalLink";
 import PageShell, { CARD_GRID_HALF, SIDE_BY_SIDE } from "@/components/PageShell";
 import FeedJsonLd from "@/components/FeedJsonLd";
@@ -33,7 +34,7 @@ function PlaceCard({ place }: { place: Place }) {
         >
           {/^P\d+$/.test(place.label) ? place.label : "P"}
         </span>
-        <div className="flex flex-col gap-1">
+        <div className="flex min-w-0 flex-col gap-1">
           <h3 className="text-base font-bold leading-tight">
             {place.label !== place.name ? (
               <>
@@ -106,38 +107,34 @@ export default async function ParkenPage() {
       }
     >
       {!data ? (
-        <p
-          role="status"
-          className="max-w-3xl rounded-lg border border-[color:var(--color-border)] border-l-4 border-l-brand bg-[color:var(--color-muted)] px-4 py-3 text-sm"
-        >
-          Die Daten sind gerade nicht abrufbar. Bitte versuchen Sie es später
-          noch einmal oder informieren Sie sich auf{" "}
-          <ExternalLink href="https://www.rothenburg.de">
-            rothenburg.de
-          </ExternalLink>
-          .
-        </p>
+        <DataUnavailable site="rothenburg.de" />
       ) : (
         <div className={SIDE_BY_SIDE}>
           <section aria-labelledby="parken-heading" className="flex flex-col gap-3">
             <h2 id="parken-heading" className="text-lg font-bold">
-              Parkplätze ({data.parking.length})
+              Parkplätze{data.parking.length > 0 && ` (${data.parking.length})`}
             </h2>
             <p className="max-w-3xl text-sm text-muted">
               Die Parkplätze P1 bis P5 liegen außerhalb der Stadtmauer, von
               dort gehen Sie zu Fuß in die Altstadt. Der Schrannenplatz liegt
               innerhalb der Mauer.
             </p>
-            <ul className={CARD_GRID_HALF}>
-              {data.parking.map((place) => (
-                <PlaceCard key={place.id} place={place} />
-              ))}
-            </ul>
+            {data.parking.length > 0 ? (
+              <ul className={CARD_GRID_HALF}>
+                {data.parking.map((place) => (
+                  <PlaceCard key={place.id} place={place} />
+                ))}
+              </ul>
+            ) : data.missing === "parking" ? (
+              <DataUnavailable what="Die Parkplätze" site="rothenburg.de" />
+            ) : (
+              <DataNotice>In den offenen Daten ist derzeit kein Parkplatz eingetragen.</DataNotice>
+            )}
           </section>
 
           <section aria-labelledby="laden-heading" className="flex flex-col gap-3">
             <h2 id="laden-heading" className="text-lg font-bold">
-              E-Ladesäulen ({data.charging.length})
+              E-Ladesäulen{data.charging.length > 0 && ` (${data.charging.length})`}
             </h2>
             {data.charging.length > 0 ? (
               <ul className={CARD_GRID_HALF}>
@@ -145,10 +142,13 @@ export default async function ParkenPage() {
                   <PlaceCard key={place.id} place={place} />
                 ))}
               </ul>
+            ) : data.missing === "charging" ? (
+              <DataNotice>
+                Die Ladesäulen sind gerade nicht abrufbar. Bitte versuchen Sie es
+                später noch einmal.
+              </DataNotice>
             ) : (
-              <p className="max-w-3xl text-sm">
-                In den offenen Daten ist derzeit keine Ladesäule eingetragen.
-              </p>
+              <DataNotice>In den offenen Daten ist derzeit keine Ladesäule eingetragen.</DataNotice>
             )}
             <p className="max-w-3xl rounded-lg border border-[color:var(--color-border)] border-l-4 border-l-brand bg-[color:var(--color-muted)] px-4 py-3 text-sm">
               Diese Liste ist nicht vollständig. Alle Ladesäulen, auch auf

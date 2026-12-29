@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import DataNotice from "@/components/DataNotice";
 import ExternalLink from "@/components/ExternalLink";
 import PageShell, { CARD_GRID_HALF, SIDE_BY_SIDE } from "@/components/PageShell";
 import FeedJsonLd from "@/components/FeedJsonLd";
@@ -85,19 +86,17 @@ export default async function NotfallHitzePage() {
       </section>
 
       {!data ? (
-        <p
-          role="status"
-          className="max-w-3xl rounded-lg border border-[color:var(--color-border)] border-l-4 border-l-brand bg-[color:var(--color-muted)] px-4 py-3 text-sm"
-        >
+        <DataNotice>
           Die Standorte sind gerade nicht abrufbar. Bitte versuchen Sie es
-          später noch einmal.
-        </p>
+          Rufen Sie im Notfall sofort die 112.
+        </DataNotice>
       ) : (
         <>
           <div className={SIDE_BY_SIDE}>
             <section aria-labelledby="defi-heading" className="flex flex-col gap-3">
               <h2 id="defi-heading" className="text-lg font-bold">
-                Defibrillatoren ({data.defibrillators.length})
+                Defibrillatoren
+                {data.defibrillators.length > 0 && ` (${data.defibrillators.length})`}
               </h2>
               <p className="max-w-3xl text-sm">
                 Ob ein Gerät gerade zugänglich ist, steht nicht in den Daten —
@@ -105,11 +104,20 @@ export default async function NotfallHitzePage() {
                 erreichbar. Die Liste ist nicht vollständig: Weitere Geräte gibt
                 es oft in Geschäften, Hotels oder Praxen.
               </p>
-              <ul className={CARD_GRID_HALF}>
-                {data.defibrillators.map((spot) => (
-                  <SpotCard key={spot.id} spot={spot} />
-                ))}
-              </ul>
+              {data.defibrillators.length > 0 ? (
+                <ul className={CARD_GRID_HALF}>
+                  {data.defibrillators.map((spot) => (
+                    <SpotCard key={spot.id} spot={spot} />
+                  ))}
+                </ul>
+              ) : (
+                <DataNotice>
+                  {data.missing === "defibrillators"
+                    ? "Die Standorte sind gerade nicht abrufbar. "
+                    : "In den offenen Daten ist derzeit kein Gerät eingetragen. "}
+                  Rufen Sie im Notfall sofort die 112.
+                </DataNotice>
+              )}
             </section>
 
             <section aria-labelledby="hitze-heading" className="flex flex-col gap-3">
@@ -121,6 +129,13 @@ export default async function NotfallHitzePage() {
                 Anzeichen eines Hitzschlags (Verwirrtheit, heiße trockene Haut,
                 Bewusstlosigkeit): Notruf 112.
               </p>
+              {data.heat.length === 0 && (
+                <DataNotice>
+                  {data.missing === "heat"
+                    ? "Trinkbrunnen und kühle Orte sind gerade nicht abrufbar. Bitte versuchen Sie es später noch einmal."
+                    : "In den offenen Daten sind derzeit keine Trinkbrunnen oder kühlen Orte eingetragen."}
+                </DataNotice>
+              )}
               {fountains.length > 0 && (
                 <>
                   <h3 className="text-base font-bold">Trinkbrunnen ({fountains.length})</h3>
