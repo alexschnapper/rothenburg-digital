@@ -158,5 +158,8 @@ vite.config.ts.timestamp-*
 # Persönliche Claude-Code-Einstellungen; Skills unter .claude/skills/ gehören ins Repo
 .claude/settings.local.json
 
+# Entwürfe und Aufgaben aus den Flow-Skills (#147), lokal
+/.agents/changes/
+
 # macOS-Ordnerinfos aus dem Finder
 .DS_Store
