@@ -1,3 +1,5 @@
+import { isIPv6 } from "node:net";
+
 import { guard } from "@/lib/guard/config";
 import { logGuard } from "@/lib/guard/log";
 import { usageOn } from "@/lib/usage/history";
@@ -120,6 +122,31 @@ const within = (timestamps: number[], now: number, windowMs: number): number[] =
   timestamps.filter((at) => now - at < windowMs);
 
 /**
+ * IPv6 auf das /64-Netz kürzen: Ein Anschluss bekommt meist mindestens ein
+ * ganzes /64 und kann die Adresse darin frei wechseln. IPv4 und andere Werte
+ * bleiben unverändert, IPv4 in IPv6-Schreibweise (`::ffff:…`) wird zu IPv4.
+ */
+function limitKey(address: string): string {
+  const ip = address.split("%")[0] ?? address;
+  if (!isIPv6(ip)) return address;
+
+  // `URL` liefert eine einheitliche Kurzform, z. B. `[2001:db8::1]`.
+  const [head = "", tail] = new URL(`http://[${ip}]`).hostname.slice(1, -1).split("::");
+  const left = head ? head.split(":") : [];
+  const right = tail ? tail.split(":") : [];
+  const groups = [...left, ...Array<string>(8 - left.length - right.length).fill("0"), ...right];
+
+  if (groups.slice(0, 5).every((group) => group === "0") && groups[5] === "ffff") {
+    return groups
+      .slice(6)
+      .map((group) => parseInt(group, 16))
+      .flatMap((value) => [value >> 8, value & 255])
+      .join(".");
+  }
+  return `${groups.slice(0, 4).join(":")}::/64`;
+}
+
+/**
  * Anfragende Gegenstelle bestimmen.
  *
  * Reihenfolge ist hier sicherheitsrelevant:
@@ -138,13 +165,15 @@ const within = (timestamps: number[], now: number, windowMs: number): number[] =
  * die Auswertung entsprechend angepasst werden. Lokal ohne Proxy sind beide
  * Header frei setzbar — praktisch für `npm run redteam`, aber kein
  * Identitätsnachweis. Die IP ist hier Kostenschutz, keine Authentifizierung.
+ *
+ * IPv6 zählt je /64-Netz, siehe `limitKey()`.
  */
 export function clientKey(req: Request): string {
   const realIp = req.headers.get("x-real-ip")?.trim();
-  if (realIp) return realIp;
+  if (realIp) return limitKey(realIp);
 
   const forwarded = req.headers.get("x-forwarded-for")?.split(",") ?? [];
-  return forwarded.at(-1)?.trim() || "unknown";
+  return limitKey(forwarded.at(-1)?.trim() || "unknown");
 }
 
 export type LimitDecision =
