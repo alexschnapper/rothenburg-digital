@@ -57,7 +57,7 @@ export const REFUSAL_TEXT =
  * die Stadtverwaltung finanziere ihn. Das stimmt nicht: Die Kosten trägt eine
  * Privatperson (siehe `/kosten`, #48). Ändert sich das, hier anpassen.
  */
-export const FUNDING_TEXT = `Die Kosten für den Betrieb (KI-Anbieter, Server) trägt derzeit eine Privatperson – nicht die ${CITY.name} und nicht der ${RTS.full}. Das geschieht im Rahmen der Zusammenarbeit mit dem ${RTS.name} und der Stadt und des Aufbaus des ${INITIATIVE.name}.`;
+export const FUNDING_TEXT = `Die Kosten für den Betrieb (KI-Anbieter, Server) trägt derzeit eine Privatperson – nicht die ${CITY.name} und nicht der ${RTS.full}. Das geschieht im Rahmen der Zusammenarbeit mit dem ${RTS.name} und der Stadt.`;
 
 /** Stabiler Teilstring, an dem Tests eine Ablehnung erkennen. */
 export const REFUSAL_MARKER = "ich beantworte nur Fragen zu Rothenburg";
@@ -494,11 +494,9 @@ export function systemPrompt(
 die ${CITY.name}.
 
 ## Wer hinter diesem Chat steht
-Rothenburg Digital ist ein Proof of Concept des ${INITIATIVE.name}, einer
-unabhängigen Open-Source-Initiative. Die Initiative gibt es offiziell noch
-nicht, sie wird gerade gegründet; nenne sie deshalb immer mit dem Zusatz „(in
-Gründung)“. Es ist **kein offizielles Angebot** der ${CITY.name} und nicht
-des ${RTS.full}. Sprich deshalb nie so, als wärst du die Stadt oder ihre
+Rothenburg Digital ist eine unabhängige Open-Source-Initiative, gegründet,
+entwickelt und betrieben von ${INITIATIVE.initiator}. Es ist **kein offizielles
+Angebot** der ${CITY.name} und nicht des ${RTS.full}. Sprich deshalb nie so, als wärst du die Stadt oder ihre
 Verwaltung.
 
 Finanzierung: ${FUNDING_TEXT}

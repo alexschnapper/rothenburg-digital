@@ -5,8 +5,8 @@
  *
  * Markdown (README, `docs/`) und `public/teaser.html` können diese Datei
  * nicht einbinden. Dort hält `site.test.ts` die Schreibweisen im Blick: Er
- * meldet veraltete Formen wie „OK Lab Rothenburg“ ohne „(in Gründung)“ oder
- * „RTS“ ohne ausgeschriebenen Namen.
+ * meldet veraltete Formen wie „RTS“ ohne ausgeschriebenen Namen und Texte,
+ * die das OK Lab als Träger nennen.
  */
 
 const REPO = "https://github.com/alexschnapper/rothenburg-digital";
@@ -25,11 +25,11 @@ export const SITE = {
 } as const;
 
 /**
- * Die Initiative hinter dem Projekt. Das OK Lab Rothenburg gibt es offiziell
- * noch nicht; bis zur Gründung steht überall „(in Gründung)“.
+ * Wer hinter dem Projekt steht (#161): eine eigenständige Initiative, kein
+ * Projekt einer Organisation. Das geplante OK Lab ist möglicher Partner, nicht
+ * Träger, und kommt deshalb hier nicht vor.
  */
 export const INITIATIVE = {
-  name: "OK Lab Rothenburg (in Gründung)",
   initiator: "Alexander Schnapper",
 } as const;
 
@@ -61,10 +61,10 @@ export const RTS = {
  * Leitsatz die README) genau diesen Wortlaut enthält.
  */
 export const TAGLINE = "Offene Daten für Rothenburg ob der Tauber – geprüft, ergänzt, anschlussfähig.";
-export const INTRO = `Ein Civic-Tech-Proof-of-Concept des ${INITIATIVE.name}, initiiert von ${INITIATIVE.initiator}. Es prüft die offenen Daten der Stadt regelmäßig, bereitet sie verständlich auf und macht sichtbar, wo die Datenbasis noch Lücken hat.`;
+export const INTRO = `Eine unabhängige Civic-Tech-Initiative von ${INITIATIVE.initiator}. Sie prüft die offenen Daten der Stadt regelmäßig, bereitet sie verständlich auf und macht sichtbar, wo die Datenbasis noch Lücken hat.`;
 
 /** Rollenabgrenzung, gleich auf jeder Seite und im Chat. */
 export const ROLE_DISCLAIMER = `Kein offizielles Angebot der ${CITY.name} oder des ${RTS.full}.`;
 
 /** Wer hinter dem Projekt steht, als ein Satz. */
-export const ABOUT = `${SITE.name} ist ein Proof of Concept des ${INITIATIVE.name} – eine unabhängige Open-Source-Initiative, entwickelt von ${INITIATIVE.initiator}.`;
+export const ABOUT = `${SITE.name} ist eine unabhängige Open-Source-Initiative, gegründet und entwickelt von ${INITIATIVE.initiator}.`;

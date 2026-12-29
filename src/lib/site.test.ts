@@ -3,7 +3,7 @@ import { join, relative } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { ABOUT, INITIATIVE, INTRO, ROLE_DISCLAIMER, RTS, TAGLINE } from "@/lib/site";
+import { ABOUT, INTRO, ROLE_DISCLAIMER, RTS, TAGLINE } from "@/lib/site";
 
 /**
  * Begriffs-Check (#115). Markdown und die statische Teaser-Seite können
@@ -23,7 +23,17 @@ const TEXT_RULES: Rule[] = [
   {
     // „OK Labs“ (die Bewegung allgemein) ist erlaubt
     pattern: /OK Lab(?!s)(?! Rothenburg \(in Gründung\))/g,
-    hint: `immer „${INITIATIVE.name}“`,
+    hint: "immer „OK Lab Rothenburg (in Gründung)“",
+  },
+  {
+    // #161: eigenständige Initiative, das OK Lab ist möglicher Partner
+    pattern: /(?:Proof[ -]of[ -]Concept|Projekt|Initiative|Ziel|Rahmen)\**,? (?:des|für das|vom) \**OK Lab/g,
+    hint: "das OK Lab ist nicht Träger von rothenburg.digital",
+  },
+  {
+    // englische README
+    pattern: /(?:by|of|within) \**OK Lab/g,
+    hint: "OK Lab is not the organisation behind rothenburg.digital",
   },
   {
     // erlaubt: „(RTS)“ hinter dem Namen, „RTS-Graph“, Feature-Flag „RTS-Showcase“
@@ -70,6 +80,7 @@ describe("Begriffs-Check (#115)", () => {
   it("Texte nutzen die aktuellen Schreibweisen", () => {
     const files = [
       "README.md",
+      "README.en.md",
       ".env.example",
       "public/teaser.html",
       ...filesIn("docs", [".md"], (path) => path.startsWith(join("docs", "releases"))),
@@ -108,6 +119,8 @@ describe("Zentrale Angaben", () => {
     expect(ROLE_DISCLAIMER).toBe(
       "Kein offizielles Angebot der Stadt Rothenburg ob der Tauber oder des Rothenburg Tourismus Service (RTS).",
     );
-    expect(ABOUT).toContain("OK Lab Rothenburg (in Gründung)");
+    expect(ABOUT).toContain("unabhängige Open-Source-Initiative");
+    expect(ABOUT).toContain("Alexander Schnapper");
+    expect(`${ABOUT} ${INTRO}`).not.toContain("OK Lab");
   });
 });
