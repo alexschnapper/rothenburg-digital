@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
+  clientKey,
   isBudgetExhausted,
   recordBlocked,
   recordScreened,
@@ -71,6 +72,32 @@ describe("usageSnapshot", () => {
     expect(budget).toBeGreaterThan(0);
     recordTokens(budget, 0, now);
     expect(usageSnapshot(now).budgetPercent).toBe(100);
+  });
+});
+
+describe("clientKey", () => {
+  const key = (headers: Record<string, string>) =>
+    clientKey(new Request("http://localhost/api/chat", { headers }));
+  const real = (ip: string) => key({ "x-real-ip": ip });
+
+  it("nimmt X-Real-IP vor X-Forwarded-For und dort den letzten Eintrag", () => {
+    expect(key({ "x-real-ip": "192.0.2.1", "x-forwarded-for": "192.0.2.9" })).toBe("192.0.2.1");
+    expect(key({ "x-forwarded-for": "192.0.2.9, 192.0.2.2" })).toBe("192.0.2.2");
+    expect(key({})).toBe("unknown");
+  });
+
+  it("zählt IPv6 je /64-Netz, unabhängig von der Schreibweise", () => {
+    expect(real("2001:db8:1:2:3:4:5:6")).toBe("2001:db8:1:2::/64");
+    expect(real("2001:0DB8:0001:0002::ffff")).toBe("2001:db8:1:2::/64");
+    expect(real("2001:db8:1:3::1")).not.toBe(real("2001:db8:1:2::1"));
+    expect(real("2001:db8::1")).toBe("2001:db8:0:0::/64");
+    expect(real("fe80::1%eth0")).toBe("fe80:0:0:0::/64");
+    expect(key({ "x-forwarded-for": "192.0.2.9, 2001:db8:1:2::7" })).toBe("2001:db8:1:2::/64");
+  });
+
+  it("behandelt IPv4 in IPv6-Schreibweise wie IPv4", () => {
+    expect(real("::ffff:192.0.2.1")).toBe("192.0.2.1");
+    expect(real("::ffff:192.0.2.2")).toBe("192.0.2.2");
   });
 });
 

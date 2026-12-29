@@ -23,19 +23,20 @@ export type BugReport = {
   reference?: string;
   /** Kurzer Text des Fehlers, z. B. die Meldung des Servers */
   message?: string;
+  /** Zeitpunkt der Meldung; erst beim Klick bekannt, siehe `ReportLink` */
   now?: Date;
 };
 
-export function bugReportUrl({ code, path: rawPath, reference, message, now = new Date() }: BugReport): string {
+export function bugReportUrl({ code, path: rawPath, reference, message, now }: BugReport): string {
   // Nur der Pfad — im Query-String oder Anker könnten Eingaben stehen.
   const path = rawPath?.split(/[?#]/)[0];
   const params = new URLSearchParams({
     template: "fehlermeldung.yml",
     title: `Fehler ${code}${path ? ` auf ${path}` : ""}`,
     fehlercode: String(code),
-    zeitpunkt: now.toLocaleString("de-DE", { timeZone: "Europe/Berlin" }),
     build: buildSha,
   });
+  if (now) params.set("zeitpunkt", now.toLocaleString("de-DE", { timeZone: "Europe/Berlin" }));
   if (path) params.set("seite", path);
   if (reference) params.set("kennung", reference);
   if (message) params.set("beschreibung", `Meldung auf der Seite: „${message.slice(0, 300)}“\n\n`);
