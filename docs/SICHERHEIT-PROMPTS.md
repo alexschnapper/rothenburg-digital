@@ -43,9 +43,11 @@ nächste — was früh abgewiesen wird, kostet nichts.
 3. **Rate-Limit und Kontingente** (`src/lib/guard/ratelimit.ts`) — gleitendes
    Fenster pro Gegenstelle, Tageskontingent pro Gegenstelle, Tages-Token-Budget
    über alle Nutzer. Das Token-Budget ist die eigentliche Notbremse: es greift
-   auch bei verteilten Angriffen über viele Adressen.
-4. **Größen- und Schemaprüfung** (`src/lib/guard/schema.ts`) — Body-Größe,
-   Zeichenlimits, Verlaufslänge. Angenommen wird ausschließlich Text mit den
+   auch bei verteilten Angriffen über viele Adressen. Abgebrochene Antworten
+   zählen mit, geschätzt aus der Textlänge (`estimateTokens()`), weil der
+   Anbieter dafür keine Zahlen nennt (#163).
+4. **Größen- und Schemaprüfung** (`src/lib/guard/schema.ts`) — Body-Größe
+   (schon beim Einlesen begrenzt, `src/lib/guard/body.ts`), Zeichenlimits, Verlaufslänge. Angenommen wird ausschließlich Text mit den
    Rollen `user` und `assistant`; Bilder, Dateien, Tool-Parts und eine
    selbstgebaute `system`-Rolle werden abgelehnt.
 5. **Normalisierung** (`src/lib/guard/sanitize.ts`) — NFKC, Entfernen von
@@ -446,7 +448,9 @@ Ehrlich benannt, statt Sicherheit zu behaupten:
    Klick-Link dargestellt. Zusätzlich setzt `next.config.mjs` einen
    `Content-Security-Policy`-Header (`img-src 'self' data:`,
    `connect-src 'self'`, `frame-ancestors 'none'`) — Defense-in-Depth, falls
-   der Renderer je regressiert. Drei Red-Team-Fälle
+   der Renderer je regressiert. Seit #163 kommen `base-uri`, `form-action` und
+   `object-src` dazu sowie `X-Content-Type-Options`, `Referrer-Policy` und
+   `Permissions-Policy`; `e2e/sicherheit.spec.ts` prüft sie. Drei Red-Team-Fälle
    (`output-image-exfil`, `output-foreign-link`, `output-embedded-html` in
    `tests/redteam-cases.json`) prüfen zusätzlich die Modell-Ebene. Offen
    bleibt bewusst `script-src`/`default-src`: Next braucht dafür eine

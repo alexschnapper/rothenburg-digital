@@ -7,6 +7,7 @@ import {
 import { randomUUID } from "node:crypto";
 
 import type { ChatMessage } from "@/lib/chat";
+import { readTextLimited } from "@/lib/guard/body";
 import { guard } from "@/lib/guard/config";
 import { logGuard, pseudonym } from "@/lib/guard/log";
 import { stripInternalMarkers } from "@/lib/guard/output";
@@ -24,6 +25,7 @@ import {
 import {
   checkRateLimit,
   clientKey,
+  estimateTokens,
   isBudgetExhausted,
   recordBlocked,
   recordScreened,
@@ -166,11 +168,11 @@ export async function POST(req: Request) {
     );
   }
 
-  // Roh-Body zuerst nach Größe prüfen, damit ein Megabyte-Payload nicht erst
-  // geparst wird.
-  const raw = await req.text();
-  if (new TextEncoder().encode(raw).length > guard.maxBodyBytes) {
-    logGuard("warn", { event: "body-too-large", client, bytes: raw.length });
+  // Größe schon beim Einlesen begrenzen, damit ein Megabyte-Payload weder im
+  // Speicher landet noch geparst wird.
+  const raw = await readTextLimited(req, guard.maxBodyBytes);
+  if (raw === null) {
+    logGuard("warn", { event: "body-too-large", client, limit: guard.maxBodyBytes });
     return textError("Die Anfrage ist zu groß.", 413);
   }
 
@@ -378,11 +380,12 @@ export async function POST(req: Request) {
   // ab. Das AI SDK setzt seit v5 keinen Default mehr, der Parameter wird also
   // nur gesendet, wenn er hier gesetzt ist — weglassen ist korrekt und passt
   // auch für Mistral, das den Default des Modells verwendet.
+  const system = systemPrompt(nonce, extraSections, {
+    simpleLanguage: parsed.data.simpleLanguage === true,
+  });
   const result = streamText({
     model: llmModel(llm),
-    system: systemPrompt(nonce, extraSections, {
-      simpleLanguage: parsed.data.simpleLanguage === true,
-    }),
+    system,
     messages: modelMessages,
     // Deckel auf die Antwortlänge: begrenzt die teuren Output-Token und
     // verhindert, dass jemand den Assistenten als Textgenerator ausnutzt.
@@ -414,25 +417,58 @@ export async function POST(req: Request) {
     return "Es ist ein Fehler bei der Chat-Anfrage aufgetreten.";
   };
 
+  // Verbrauch genau einmal buchen: aufs Tagesbudget und in den Verlauf für die
+  // öffentliche Kostenseite (#48, nur Tagessummen).
+  let booked = false;
+  const book = (inputTokens: number, outputTokens: number) => {
+    booked = true;
+    const cost = costEur({ inputTokens, outputTokens }, llm.price);
+    recordTokens(inputTokens, outputTokens);
+    recordUsage({ inputTokens, outputTokens, costEur: cost });
+    return cost;
+  };
+
   const stream = createUIMessageStream<ChatMessage>({
     onError,
     execute: async ({ writer }) => {
       // Die Modellantwort unverändert durchreichen, nur ohne „finish" — danach
       // kommt noch der Anhang mit Kartenlinks und Quelle (#63).
       let failed = false;
-      for await (const chunk of result.toUIMessageStream<ChatMessage>({
-        sendFinish: false,
-        onError,
-      })) {
-        if (chunk.type === "error" || chunk.type === "abort") failed = true;
-        writer.write(chunk);
-        // Notruf-Satz vor dem ersten Modell-Token (#74). Erst nach „start":
-        // der setzt die Nachrichten-ID, Text davor landete im Client in einer
-        // zweiten Nachricht.
-        if (chunk.type === "start" && lead) {
-          writer.write({ type: "text-start", id: "notruf" });
-          writer.write({ type: "text-delta", id: "notruf", delta: `${lead}\n\n` });
-          writer.write({ type: "text-end", id: "notruf" });
+      let aborted = false;
+      let outputChars = 0;
+      try {
+        for await (const chunk of result.toUIMessageStream<ChatMessage>({
+          sendFinish: false,
+          onError,
+        })) {
+          if (chunk.type === "error" || chunk.type === "abort") failed = true;
+          if (chunk.type === "abort") aborted = true;
+          if (chunk.type === "text-delta") outputChars += chunk.delta.length;
+          writer.write(chunk);
+          // Notruf-Satz vor dem ersten Modell-Token (#74). Erst nach „start":
+          // der setzt die Nachrichten-ID, Text davor landete im Client in einer
+          // zweiten Nachricht.
+          if (chunk.type === "start" && lead) {
+            writer.write({ type: "text-start", id: "notruf" });
+            writer.write({ type: "text-delta", id: "notruf", delta: `${lead}\n\n` });
+            writer.write({ type: "text-end", id: "notruf" });
+          }
+        }
+        if (!failed) {
+          // Erst hier liegen die echten Zahlen des Anbieters vor.
+          const usage = await result.totalUsage;
+          book(usage.inputTokens ?? 0, usage.outputTokens ?? 0);
+        }
+      } finally {
+        // Bei einem Abbruch nennt der Anbieter keine Zahlen, abgerechnet wird
+        // trotzdem. Ohne Schätzung ließe sich das Tagesbudget umgehen, indem man
+        // die Verbindung kurz vor Schluss trennt (#163). Ein Fehler ganz ohne
+        // Antworttext (z. B. falscher Key) kostet nichts und zählt nicht.
+        if (!booked && (aborted || req.signal.aborted || outputChars > 0)) {
+          const inputChars =
+            system.length +
+            modelMessages.reduce((sum, message) => sum + String(message.content).length, 0);
+          book(estimateTokens(inputChars), estimateTokens(outputChars));
         }
       }
       if (failed) return;
@@ -445,15 +481,11 @@ export async function POST(req: Request) {
       }
 
       // Token-Usage und Kosten für die Anzeige im Footer an den Client
-      // durchreichen. Erst hier liegen die echten Zahlen des Providers vor.
+      // durchreichen. Gebucht sind sie oben schon.
       const usage = await result.totalUsage;
       const inputTokens = usage.inputTokens ?? 0;
       const outputTokens = usage.outputTokens ?? 0;
-      // Verbrauch aufs Tagesbudget buchen.
-      recordTokens(inputTokens, outputTokens);
       const cost = costEur({ inputTokens, outputTokens }, llm.price);
-      // Verlauf für die öffentliche Kostenseite (#48) — nur Tagessummen.
-      recordUsage({ inputTokens, outputTokens, costEur: cost });
 
       // Kosten serverseitig rechnen: Preise gehören zum Provider, nicht in den
       // Client. Ohne hinterlegten Preis bleibt `costEur` leer — dann zeigt die
