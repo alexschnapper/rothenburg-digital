@@ -9,7 +9,7 @@ import LegalFooter from "@/components/LegalFooter";
  *
  * Desktop zuerst wie `/daten` (#84): Der Rahmen ist breit, Fließtext bleibt
  * mit `PROSE` schmal (WCAG 1.4.8: höchstens 80 Zeichen pro Zeile). Breit
- * werden nur Karten, Kacheln und Tabellen. `width="narrow"` für reine
+ * werden nur Karten, die Startseite und Tabellen. `width="narrow"` für reine
  * Textseiten.
  */
 

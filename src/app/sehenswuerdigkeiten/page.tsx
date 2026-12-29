@@ -75,9 +75,7 @@ function SightCard({ sight }: { sight: Sight }) {
         </ExternalLink>
         {/* Die Webcam der Stadt zeigt genau diesen Platz (#71). */}
         {sight.name === "Marktplatz" && (
-          <ExternalLink href={WEBCAM_URL}>
-            <span aria-hidden="true">📷 </span>Webcam der Stadt
-          </ExternalLink>
+          <ExternalLink href={WEBCAM_URL}>Webcam der Stadt</ExternalLink>
         )}
       </div>
     </li>

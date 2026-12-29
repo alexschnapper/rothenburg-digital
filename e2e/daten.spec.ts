@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Datenqualität (#80)", () => {
-  test("erreichbar über die erste Kachel, zeigt den eingecheckten Bericht", async ({ page }) => {
+  test("erreichbar über den ersten Link, zeigt den eingecheckten Bericht", async ({ page }) => {
     await page.goto("/");
     const tiles = page.getByRole("navigation", { name: "Offene Daten" }).getByRole("link");
     await expect(tiles.first()).toContainText("Datenqualität");
