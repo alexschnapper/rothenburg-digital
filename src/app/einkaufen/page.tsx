@@ -40,7 +40,7 @@ const GROUPS: { group: ShopGroup; title: string; intro?: string }[] = [
 
 function ShopCard({ shop, status }: { shop: Shop; status: OpenStatus | null }) {
   return (
-    <li className="flex flex-col gap-3 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-muted)] p-4">
+    <li className="flex flex-col gap-3 rounded-card border border-[color:var(--color-border)] bg-[color:var(--color-muted)] p-card">
       <div className="flex flex-col gap-1">
         <h3 className="text-base font-bold leading-tight">{shop.name}</h3>
         {shop.types.length > 0 && (
@@ -67,7 +67,7 @@ function ShopCard({ shop, status }: { shop: Shop; status: OpenStatus | null }) {
       <div className="mt-auto flex flex-wrap items-center gap-3 text-sm">
         <ExternalLink
           href={shop.mapUrl}
-          className="rounded-md bg-brand px-3 py-1.5 font-medium text-white underline-offset-2 hover:underline"
+          className="rounded-control bg-brand px-3 py-1.5 font-medium text-white underline-offset-2 hover:underline"
         >
           Auf der Karte zeigen
         </ExternalLink>
@@ -127,7 +127,7 @@ export default async function EinkaufenPage() {
 
       <section
         aria-labelledby="fehlt-heading"
-        className="flex max-w-3xl flex-col gap-2 rounded-lg border border-[color:var(--color-border)] px-4 py-3 text-sm"
+        className="flex max-w-3xl flex-col gap-2 rounded-card border border-[color:var(--color-border)] px-card py-stack text-sm"
       >
         <h2 id="fehlt-heading" className="text-base font-bold">
           Was hier (noch) fehlt

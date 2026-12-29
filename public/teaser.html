@@ -43,7 +43,7 @@
       z-index: 1000;
       text-decoration: none;
       font-weight: 700;
-      border-radius: 0 0 8px 0;
+      border-radius: 0 0 var(--radius-card) 0;
       transition: top 0.2s;
     }
     .skip-link:focus {
@@ -85,7 +85,7 @@
       text-transform: uppercase;
       letter-spacing: 0.05em;
       padding: 0.3rem 0.75rem;
-      border-radius: 9999px;
+      border-radius: var(--radius-pill);
       background: var(--border);
       color: var(--text);
       margin-bottom: 0.35rem;
@@ -182,7 +182,7 @@
       font-size: 1rem;
       text-decoration: none;
       padding: 0.85rem 1.5rem;
-      border-radius: 8px;
+      border-radius: var(--radius-control);
       transition: background-color 0.2s, transform 0.1s;
       min-height: 48px;
     }
@@ -248,7 +248,7 @@
   <div class="container">
     <header role="banner">
       <div class="header-branding">
-        <img src="rothenburg_digital.svg" alt="Rothenburg.digital Wappen-Logo mit Stadttor und Signalpunkt" width="64" height="64" style="border-radius: 14px;">
+        <img src="rothenburg_digital.svg" alt="Rothenburg.digital Wappen-Logo mit Stadttor und Signalpunkt" width="64" height="64" style="border-radius: var(--radius-card);">
         <div>
           <span class="badge">In Entwicklung • Frühjahr 2027</span>
           <p class="claim">Offene Daten für Rothenburg ob der Tauber – geprüft, ergänzt, anschlussfähig.</p>

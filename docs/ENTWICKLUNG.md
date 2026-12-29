@@ -555,6 +555,13 @@ und MIT-Lizenz stehen in [`.claude/skills/FLOW.md`](../.claude/skills/FLOW.md).
 - **Größen:** `text-sm` ist 16 px und damit die kleinste Größe für
   Fließtext; `text-xs` (14 px) nur für kurze Beschriftungen wie Abzeichen
   oder die Fußzeile. Absätze höchstens `--measure` (75 Zeichen) breit.
+- **Radien nach Aufgabe:** `rounded-control` (Knöpfe, Eingabefelder, Marken),
+  `rounded-card` (Karten, Kästen), `rounded-pill` (runde Etiketten). Die
+  Tailwind-Stufen wie `rounded-lg` gibt es bewusst nicht mehr, sie bleiben
+  ohne Wirkung (#163).
+- **Feste Abstände:** `gap-section` zwischen Abschnitten, `p-card` in Karten,
+  `px-card py-stack` in Hinweiskästen, `gap-stack` zwischen Karten. Für alles
+  Übrige gelten die normalen Tailwind-Stufen.
 - **Gedämpfter Text** mit `text-muted`, nie mit `opacity-*`: Transparenz
   senkt den Kontrast unbemerkt unter 7:1. `disabled:opacity-50` an
   Bedienelementen bleibt erlaubt, deaktivierte Elemente sind von der

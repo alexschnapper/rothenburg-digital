@@ -26,11 +26,11 @@ export const dynamic = "force-dynamic";
 
 function PlaceCard({ place }: { place: Place }) {
   return (
-    <li className="flex flex-col gap-3 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-muted)] p-4">
+    <li className="flex flex-col gap-3 rounded-card border border-[color:var(--color-border)] bg-[color:var(--color-muted)] p-card">
       <div className="flex items-start gap-3">
         <span
           aria-hidden="true"
-          className="flex h-11 min-w-11 shrink-0 items-center justify-center rounded-lg bg-brand px-2 text-lg font-extrabold text-white"
+          className="flex h-11 min-w-11 shrink-0 items-center justify-center rounded-card bg-brand px-2 text-lg font-extrabold text-white"
         >
           {/^P\d+$/.test(place.label) ? place.label : "P"}
         </span>
@@ -53,7 +53,7 @@ function PlaceCard({ place }: { place: Place }) {
       </div>
 
       {place.camper && (
-        <p className="w-fit rounded-full border border-[color:var(--color-border)] px-3 py-0.5 text-xs font-medium">
+        <p className="w-fit rounded-pill border border-[color:var(--color-border)] px-3 py-0.5 text-xs font-medium">
           Auch für Wohnmobile
         </p>
       )}
@@ -78,7 +78,7 @@ function PlaceCard({ place }: { place: Place }) {
       <div className="flex flex-wrap gap-3 text-sm">
         <ExternalLink
           href={place.mapUrl}
-          className="rounded-md bg-brand px-3 py-1.5 font-medium text-white underline-offset-2 hover:underline"
+          className="rounded-control bg-brand px-3 py-1.5 font-medium text-white underline-offset-2 hover:underline"
         >
           Auf der Karte zeigen
         </ExternalLink>
@@ -150,7 +150,7 @@ export default async function ParkenPage() {
             ) : (
               <DataNotice>In den offenen Daten ist derzeit keine Ladesäule eingetragen.</DataNotice>
             )}
-            <p className="max-w-3xl rounded-lg border border-[color:var(--color-border)] border-l-4 border-l-brand bg-[color:var(--color-muted)] px-4 py-3 text-sm">
+            <p className="max-w-3xl rounded-card border border-[color:var(--color-border)] border-l-4 border-l-brand bg-[color:var(--color-muted)] px-card py-stack text-sm">
               Diese Liste ist nicht vollständig. Alle Ladesäulen, auch auf
               den Parkplätzen und bei Übernachtungsbetrieben, stehen in der{" "}
               <ExternalLink href={CHARGING_OVERVIEW_URL}>
@@ -165,7 +165,7 @@ export default async function ParkenPage() {
 
       <section
         aria-labelledby="eauto-heading"
-        className="flex max-w-3xl flex-col gap-2 rounded-lg border border-[color:var(--color-border)] px-4 py-3 text-sm"
+        className="flex max-w-3xl flex-col gap-2 rounded-card border border-[color:var(--color-border)] px-card py-stack text-sm"
       >
         <h2 id="eauto-heading" className="text-base font-bold">
           Parken mit dem E-Auto
@@ -189,7 +189,7 @@ export default async function ParkenPage() {
 
       <section
         aria-labelledby="fehlt-heading"
-        className="flex max-w-3xl flex-col gap-2 rounded-lg border border-[color:var(--color-border)] px-4 py-3 text-sm"
+        className="flex max-w-3xl flex-col gap-2 rounded-card border border-[color:var(--color-border)] px-card py-stack text-sm"
       >
         <h2 id="fehlt-heading" className="text-base font-bold">
           Was hier (noch) fehlt

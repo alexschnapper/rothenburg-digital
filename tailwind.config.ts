@@ -1,7 +1,7 @@
 import type { Config } from "tailwindcss";
 
 /**
- * Farben, Schrift und Schriftgrößen kommen aus den Design-Tokens
+ * Farben, Schrift, Schriftgrößen, Radien und feste Abstände kommen aus den Design-Tokens
  * (`public/design/tokens.css`, #119). Hier nur die Zuordnung zu den
  * Tailwind-Klassen; Werte ändern sich dort, nicht hier.
  */
@@ -11,6 +11,13 @@ const config: Config = {
     "./src/components/**/*.{ts,tsx}",
   ],
   theme: {
+    // Ersetzt die Tailwind-Stufen bewusst: Es gibt nur diese Radien (#163).
+    borderRadius: {
+      none: "0",
+      control: "var(--radius-control)",
+      card: "var(--radius-card)",
+      pill: "var(--radius-pill)",
+    },
     extend: {
       colors: {
         brand: {
@@ -40,6 +47,12 @@ const config: Config = {
         xl: ["var(--text-xl)", { lineHeight: "1.4" }],
         "2xl": ["var(--text-2xl)", { lineHeight: "1.3" }],
         "3xl": ["var(--text-3xl)", { lineHeight: "1.25" }],
+      },
+      // Ergänzt die Tailwind-Stufen, z. B. `p-card`, `gap-section`.
+      spacing: {
+        section: "var(--space-section)",
+        card: "var(--space-card)",
+        stack: "var(--space-stack)",
       },
       maxWidth: {
         measure: "var(--measure)",
