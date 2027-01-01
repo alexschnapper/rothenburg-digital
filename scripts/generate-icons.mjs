@@ -3,7 +3,7 @@
  *
  *   node scripts/generate-icons.mjs
  *
- * Motiv: stilisiertes Stadttor mit Turm (Rothenburg) in der Markenfarbe.
+ * Motiv: Stadttor mit drei Türmen und Signalpunkt auf der Markenfarbe.
  * Gerendert wird 4-fach überabgetastet und anschließend gemittelt, damit die
  * Kanten glatt sind. Ausgabe: public/app-icons/*.png (nicht `icons/`, siehe #89)
  *
@@ -20,6 +20,7 @@ const OUT_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "public", "a
 
 const BRAND = [0x8b, 0x1e, 0x3f]; // #8B1E3F
 const INK = [0xff, 0xff, 0xff]; // Motivfarbe (weiß)
+const SIGNAL = [0xf5, 0x9e, 0x0b]; // Signalpunkt #F59E0B
 const SS = 4; // Supersampling-Faktor
 
 // --- PNG-Kodierung (RGBA, 8 bit) ------------------------------------------
@@ -75,63 +76,47 @@ function encodePng(width, height, rgba) {
 }
 
 // --- Motiv ----------------------------------------------------------------
-// Alle Koordinaten in 0..1, damit das Motiv größenunabhängig ist.
+// Koordinaten im Raster 512 × 512, gleich wie in public/rothenburg_digital.svg.
 
 /** Liegt (x,y) innerhalb eines Rechtecks? */
 const inRect = (x, y, x0, y0, x1, y1) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
 
-/** Liegt (x,y) im Dreieck (Turmdach)? Apex oben mittig, Basis auf y1. */
-function inRoof(x, y, apexX, apexY, halfWidth, y1) {
-  if (y < apexY || y > y1) return false;
-  const t = (y - apexY) / (y1 - apexY);
-  return Math.abs(x - apexX) <= halfWidth * t;
-}
+/** Liegt (x,y) im Kreis? */
+const inCircle = (x, y, cx, cy, r) => (x - cx) ** 2 + (y - cy) ** 2 <= r * r;
 
-/** Abgerundetes Quadrat (für nicht-maskable Icons). */
-function inRoundedSquare(x, y, r) {
-  const cx = Math.min(Math.max(x, r), 1 - r);
-  const cy = Math.min(Math.max(y, r), 1 - r);
-  const dx = x - cx;
-  const dy = y - cy;
-  return dx * dx + dy * dy <= r * r;
-}
+/** Liegt (x,y) im Dreieck (Turmdach)? Spitze oben mittig, Basis auf y1. */
+const inRoof = (x, y, apexX, apexY, halfWidth, y1) =>
+  y >= apexY && y <= y1 && Math.abs(x - apexX) <= (halfWidth * (y - apexY)) / (y1 - apexY);
 
 /**
- * Farbe eines Punkts. `bleed` = randlos (maskable / Apple), sonst abgerundet.
+ * Farbe eines Punkts (px,py in 0..1). Die Fläche ist randlos und eckig (#192).
  * `motifScale` < 1 schrumpft das Motiv zur Mitte — nötig für maskable, weil
  * Android das Icon auf die innere Safe Zone (~80 %) beschneidet.
  * Rückgabe: [r,g,b,a]
  */
-function sample(px, py, bleed, motifScale) {
-  if (!bleed && !inRoundedSquare(px, py, 0.18)) return [0, 0, 0, 0];
+function sample(px, py, motifScale) {
+  const x = 256 + ((px - 0.5) * 512) / motifScale;
+  const y = 256 + ((py - 0.5) * 512) / motifScale;
 
-  const x = 0.5 + (px - 0.5) / motifScale;
-  const y = 0.5 + (py - 0.5) / motifScale;
+  if (inCircle(x, y, 256, 342, 26)) return [...SIGNAL, 255];
 
-  // Torbogen: Halbkreis auf Rechteck — wird aus dem Turmkörper ausgestanzt.
-  const archR = 0.085;
-  const archCx = 0.5;
-  const archCy = 0.605;
-  const inArchTop =
-    (x - archCx) ** 2 + (y - archCy) ** 2 <= archR * archR && y <= archCy;
-  const inArch =
-    inArchTop || inRect(x, y, archCx - archR, archCy, archCx + archR, 0.8);
+  const roofs =
+    inRoof(x, y, 152, 108, 32, 188) || inRoof(x, y, 256, 80, 28, 172) || inRoof(x, y, 360, 108, 32, 188);
+  const walls =
+    inRect(x, y, 124, 188, 180, 396) ||
+    inRect(x, y, 332, 188, 388, 396) ||
+    inRect(x, y, 232, 172, 280, 224) ||
+    inRect(x, y, 180, 224, 332, 396);
+  const arch = inCircle(x, y, 256, 304, 52) || inRect(x, y, 204, 304, 308, 396);
+  const windows =
+    inRect(x, y, 146, 240, 158, 264) || inRect(x, y, 250, 196, 262, 222) || inRect(x, y, 354, 240, 366, 264);
 
-  // Turmkörper (schlank + hoch) + steiles Dach + zwei Fenster
-  const body = inRect(x, y, 0.38, 0.32, 0.62, 0.8);
-  const roof = inRoof(x, y, 0.5, 0.12, 0.185, 0.32);
-  const winL = inRect(x, y, 0.432, 0.395, 0.472, 0.46);
-  const winR = inRect(x, y, 0.528, 0.395, 0.568, 0.46);
-  // Sockel als durchgehender Balken, damit das Tor „steht“.
-  const base = inRect(x, y, 0.3, 0.8, 0.7, 0.845);
-
-  const isInk = ((body || roof) && !inArch && !winL && !winR) || base;
-  return isInk ? [...INK, 255] : [...BRAND, 255];
+  return (roofs || walls) && !arch && !windows ? [...INK, 255] : [...BRAND, 255];
 }
 
 // --- Rendern --------------------------------------------------------------
 
-function render(size, bleed, motifScale) {
+function render(size, motifScale) {
   const rgba = Buffer.alloc(size * size * 4);
   const n = SS * SS;
 
@@ -145,7 +130,7 @@ function render(size, bleed, motifScale) {
         for (let sx = 0; sx < SS; sx++) {
           const x = (px + (sx + 0.5) / SS) / size;
           const y = (py + (sy + 0.5) / SS) / size;
-          const [sr, sg, sb, sa] = sample(x, y, bleed, motifScale);
+          const [sr, sg, sb, sa] = sample(x, y, motifScale);
           // Über Alpha vorgewichtet mitteln, damit transparente Ränder nicht
           // in Richtung Schwarz ausbluten.
           const w = sa / 255;
@@ -171,17 +156,17 @@ function render(size, bleed, motifScale) {
 }
 
 const TARGETS = [
-  { file: "icon-192.png", size: 192, bleed: false, motifScale: 1 },
-  { file: "icon-512.png", size: 512, bleed: false, motifScale: 1 },
+  { file: "icon-192.png", size: 192, motifScale: 1 },
+  { file: "icon-512.png", size: 512, motifScale: 1 },
   // Android beschneidet maskable-Icons — Motiv auf die Safe Zone verkleinern.
-  { file: "icon-maskable-512.png", size: 512, bleed: true, motifScale: 0.78 },
+  { file: "icon-maskable-512.png", size: 512, motifScale: 0.9 },
   // iOS rundet nur die Ecken, beschneidet aber nicht.
-  { file: "apple-touch-icon.png", size: 180, bleed: true, motifScale: 0.92 },
+  { file: "apple-touch-icon.png", size: 180, motifScale: 1 },
 ];
 
 mkdirSync(OUT_DIR, { recursive: true });
-for (const { file, size, bleed, motifScale } of TARGETS) {
-  const png = render(size, bleed, motifScale);
+for (const { file, size, motifScale } of TARGETS) {
+  const png = render(size, motifScale);
   writeFileSync(join(OUT_DIR, file), png);
   console.log(`${file.padEnd(24)} ${size}x${size}  ${png.length} B`);
 }
