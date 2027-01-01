@@ -126,6 +126,59 @@ test.describe("Charts und Export je Chart (#93)", () => {
     });
   }
 
+  // #193: Im PNG fehlte der Text, ohne dass Status oder Dateityp es zeigten.
+  // Das SVG gibt vor, wo jeder Text steht; dort muss auch das PNG welchen haben.
+  for (const name of CHARTS) {
+    test(`${name}: PNG enthält jeden Text an seiner Stelle`, async ({ page }) => {
+      await page.goto("/daten");
+      const labels = await page.evaluate(async (chart) => {
+        const holder = document.createElement("div");
+        holder.style.cssText = "position:absolute;left:0;top:0;width:864px";
+        holder.innerHTML = await (await fetch(`/daten/charts/${chart}.svg`)).text();
+        document.body.append(holder);
+        await Promise.all([document.fonts.load("400 24px 'Atkinson Hyperlegible Next'"), document.fonts.load("700 24px 'Atkinson Hyperlegible Next'")]);
+        const svg = holder.querySelector("svg")!;
+        svg.style.maxWidth = "none";
+        const origin = svg.getBoundingClientRect();
+
+        const image = await createImageBitmap(await (await fetch(`/daten/charts/${chart}.png`)).blob());
+        const canvas = new OffscreenCanvas(image.width, image.height);
+        const context = canvas.getContext("2d")!;
+        context.drawImage(image, 0, 0);
+
+        return [...svg.querySelectorAll("text")].map((text) => {
+          const box = text.getBoundingClientRect();
+          // Browser runden die Buchstabenbreiten je nach System anders, das
+          // summiert sich bei langen Zeilen.
+          const tolerance = Math.max(5, Math.round(box.width * 0.02));
+          const margin = tolerance + 1;
+          const left = Math.round(box.left - origin.left) - margin;
+          const top = Math.round(box.top - origin.top);
+          const width = Math.round(box.width) + 2 * margin;
+          const { data } = context.getImageData(left, top, width, Math.round(box.height));
+          const columns: number[] = [];
+          for (let i = 0; i < data.length; i += 4) {
+            // Textfarbe #1a1a1a; die Farben der Flächen und Linien sind heller
+            if (Math.max(data[i], data[i + 1], data[i + 2]) < 90) columns.push((i / 4) % width);
+          }
+          return {
+            text: text.textContent,
+            tolerance,
+            // Abstand der äußersten Textpixel zum Rand des erwarteten Kastens
+            gapLeft: columns.length ? Math.min(...columns) - margin : Infinity,
+            gapRight: columns.length ? width - margin - 1 - Math.max(...columns) : Infinity,
+          };
+        });
+      }, name);
+
+      expect(labels.length).toBeGreaterThan(6);
+      for (const { text, tolerance, gapLeft, gapRight } of labels) {
+        expect(Math.abs(gapLeft), `linker Rand von „${text}“`).toBeLessThanOrEqual(tolerance);
+        expect(Math.abs(gapRight), `rechter Rand von „${text}“`).toBeLessThanOrEqual(tolerance);
+      }
+    });
+  }
+
   test("unbekannter Chart: 404", async ({ request }) => {
     expect((await request.get("/daten/charts/gibt-es-nicht.svg")).status()).toBe(404);
     expect((await request.get("/daten/charts/ampel-heute.gif")).status()).toBe(404);

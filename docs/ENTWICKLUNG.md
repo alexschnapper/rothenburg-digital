@@ -370,7 +370,9 @@ Rückmeldung an die Datenhalter gedacht sind.
   Text, Raster und den dunklen Modus über Klassen an. Diese Regeln stehen
   bewusst außerhalb von `@layer`, weil Tailwind `src/lib` nicht scannt. Das
   PNG rendert `ImageResponse` aus Next.js (Satori, Resvg), ohne zusätzliche
-  Abhängigkeit; Text im PNG braucht Schriften auf dem Server. Jeder Chart
+  Abhängigkeit. Text in einem eingebetteten SVG lässt der Renderer weg (#193);
+  die Route legt ihn deshalb mit den WOFF-Dateien aus `src/fonts/` darüber
+  (WOFF2 liest er nicht). Schriften auf dem Server spielen keine Rolle. Jeder Chart
   behält seine Tabelle bzw. beim Ring den Satz mit denselben Zahlen.
   Bericht und Verlauf lädt `src/lib/opendata/reportFiles.ts` für Seite,
   CSV- und Chart-Export.
