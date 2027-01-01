@@ -9,7 +9,7 @@ export default function DataNotice({ children }: { children: React.ReactNode }) 
   return (
     <p
       role="status"
-      className="max-w-3xl rounded-card border border-[color:var(--color-border)] border-l-4 border-l-brand bg-[color:var(--color-muted)] px-card py-stack text-sm"
+      className="max-w-3xl rounded-card bg-[color:var(--color-muted)] px-card py-stack text-sm"
     >
       {children}
     </p>

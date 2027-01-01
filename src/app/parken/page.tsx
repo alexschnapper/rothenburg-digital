@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 
+import { Missing } from "@/components/CheckMark";
 import DataNotice, { DataUnavailable } from "@/components/DataNotice";
 import ExternalLink from "@/components/ExternalLink";
-import PageShell, { CARD_GRID_HALF, SIDE_BY_SIDE } from "@/components/PageShell";
+import PageShell, { SIDE_BY_SIDE } from "@/components/PageShell";
 import FeedJsonLd from "@/components/FeedJsonLd";
 import OpenDataSources from "@/components/OpenDataSources";
 import { parkingFeed } from "@/lib/opendata/feeds";
@@ -24,71 +25,121 @@ export const metadata: Metadata = {
 // einfrieren — und ein Build ohne Netz würde fehlschlagen.
 export const dynamic = "force-dynamic";
 
-function PlaceCard({ place }: { place: Place }) {
+/** Ein Platz als Zeile (#192): Tafel, Ort, Angaben. Die Tafel ist kein Link, deshalb nicht weinrot. */
+function PlaceRow({ place, plate = "P" }: { place: Place; plate?: string }) {
+  const sign = /^P\d+$/.test(place.label) ? place.label : plate;
   return (
-    <li className="flex flex-col gap-3 rounded-card border border-[color:var(--color-border)] bg-[color:var(--color-muted)] p-card">
-      <div className="flex items-start gap-3">
-        <span
-          aria-hidden="true"
-          className="flex h-11 min-w-11 shrink-0 items-center justify-center rounded-card bg-brand px-2 text-lg font-extrabold text-white"
-        >
-          {/^P\d+$/.test(place.label) ? place.label : "P"}
-        </span>
-        <div className="flex min-w-0 flex-col gap-1">
-          <h3 className="text-base font-bold leading-tight">
-            {place.label !== place.name ? (
-              <>
-                {place.label}
-                <span className="sr-only">: </span>
-                <span className="block text-sm font-normal text-muted">
-                  {place.name}
-                </span>
-              </>
-            ) : (
-              place.name
-            )}
-          </h3>
-          {place.address && <p className="text-sm">{place.address}</p>}
+    <li className="grid grid-cols-[3.75rem_minmax(0,1fr)] gap-x-4 border-t border-[color:var(--color-border-strong)] py-4 print:break-inside-avoid">
+      <span
+        aria-hidden="true"
+        className="h-fit border-4 border-[color:var(--color-fg)] py-0.5 text-center font-display text-2xl font-bold"
+      >
+        {sign}
+      </span>
+      <div className="flex min-w-0 flex-col gap-2 text-sm">
+        <div>
+          <h3 className="text-xl">{place.name}</h3>
+          {place.address && <p>{place.address}</p>}
+          {place.camper && <p className="font-semibold">Auch für Wohnmobile</p>}
         </div>
-      </div>
-
-      {place.camper && (
-        <p className="w-fit rounded-pill border border-[color:var(--color-border)] px-3 py-0.5 text-xs font-medium">
-          Auch für Wohnmobile
-        </p>
-      )}
-
-      {place.description && <p className="text-sm">{place.description}</p>}
-
-      <dl className="grid gap-x-3 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
+        {place.description && <p>{place.description}</p>}
         {place.features.length > 0 && (
-          <>
-            <dt className="font-semibold">Ausstattung</dt>
-            <dd>{place.features.join(", ")}</dd>
-          </>
+          <p>
+            <span className="font-semibold">Ausstattung:</span> {place.features.join(", ")}
+          </p>
         )}
-        <dt className="font-semibold">Bezahlung</dt>
-        <dd>
-          {place.payment.length > 0
-            ? place.payment.join(", ")
-            : "keine Angabe in den Daten"}
-        </dd>
-      </dl>
-
-      <div className="flex flex-wrap gap-3 text-sm">
-        <ExternalLink
-          href={place.mapUrl}
-          className="rounded-control bg-brand px-3 py-1.5 font-medium text-white underline-offset-2 hover:underline"
-        >
-          Auf der Karte zeigen
-        </ExternalLink>
-        {place.website && (
-          <ExternalLink href={place.website} className="px-1 py-1.5 underline">
-            Webseite
+        <p>
+          {place.payment.length > 0 ? (
+            <>
+              <span className="font-semibold">Bezahlung:</span> {place.payment.join(", ")}
+            </>
+          ) : (
+            <Missing>Bezahlung: keine Angabe in den Daten</Missing>
+          )}
+        </p>
+        <p className="flex flex-wrap gap-x-5">
+          <ExternalLink href={place.mapUrl} className="font-semibold text-brand underline">
+            Auf der Karte zeigen
           </ExternalLink>
-        )}
+          {place.website && (
+            <ExternalLink href={place.website} className="font-semibold text-brand underline">
+              Webseite
+            </ExternalLink>
+          )}
+        </p>
       </div>
     </li>
+  );
+}
+
+/**
+ * Parkplätze nach Lage zur Stadtmauer (#192). Die Lage steht nicht in den
+ * Daten; zugeordnet sind nur die Plätze, die der Text der Seite nennt. Kommt
+ * ein unbekannter dazu, steht er unter „Weitere Parkplätze“.
+ */
+function ParkingByWall({ places }: { places: Place[] }) {
+  const outside = places.filter((place) => /^P[1-5]$/.test(place.label));
+  const inside = places.filter((place) => place.label === "Schrannenplatz");
+  const other = places.filter((place) => !outside.includes(place) && !inside.includes(place));
+  const list = (items: Place[]) => (
+    <ul>
+      {items.map((place) => (
+        <PlaceRow key={place.id} place={place} />
+      ))}
+    </ul>
+  );
+  return (
+    <>
+      {outside.length > 0 && (
+        <div>
+          <p className="py-2 font-display text-xl font-bold">Vor der Stadtmauer</p>
+          {list(outside)}
+        </div>
+      )}
+      {inside.length > 0 && (
+        <div>
+          <p className="border-t-8 border-[color:var(--color-fg)] py-2 font-display text-xl font-bold">
+            Innerhalb der Stadtmauer
+          </p>
+          {list(inside)}
+        </div>
+      )}
+      {other.length > 0 && (
+        <div>
+          <p className="py-2 font-display text-xl font-bold">Weitere Parkplätze</p>
+          {list(other)}
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Regeln für E-Autos: neben den Parkplätzen, bei einem Ausfall der Daten allein. */
+function ElectricCarRules() {
+  return (
+    <section
+      aria-labelledby="eauto-heading"
+      className="flex max-w-3xl flex-col gap-2 rounded-card border border-[color:var(--color-border)] px-card py-stack text-sm"
+    >
+      <h2 id="eauto-heading" className="text-base font-bold">
+        Parken mit dem E-Auto
+      </h2>
+      <ul className="list-inside list-disc">
+        <li>
+          Auf öffentlichen Parkplätzen parken Elektroautos in Bayern 3
+          Stunden kostenlos (nicht auf Parkplätzen privater Anbieter).
+        </li>
+        <li>
+          In der Altstadt dürfen alle Fahrzeuge höchstens 2 Stunden parken.
+        </li>
+      </ul>
+      <p>
+        Quelle:{" "}
+        <ExternalLink href={CHARGING_OVERVIEW_URL}>
+          rothenburg.de – E-Tankstellen
+        </ExternalLink>
+      </p>
+    </section>
   );
 }
 
@@ -111,7 +162,7 @@ export default async function ParkenPage() {
       ) : (
         <div className={SIDE_BY_SIDE}>
           <section aria-labelledby="parken-heading" className="flex flex-col gap-3">
-            <h2 id="parken-heading" className="text-lg font-bold">
+            <h2 id="parken-heading" className="text-2xl">
               Parkplätze{data.parking.length > 0 && ` (${data.parking.length})`}
             </h2>
             <p className="max-w-3xl text-sm text-muted">
@@ -120,11 +171,7 @@ export default async function ParkenPage() {
               innerhalb der Mauer.
             </p>
             {data.parking.length > 0 ? (
-              <ul className={CARD_GRID_HALF}>
-                {data.parking.map((place) => (
-                  <PlaceCard key={place.id} place={place} />
-                ))}
-              </ul>
+              <ParkingByWall places={data.parking} />
             ) : data.missing === "parking" ? (
               <DataUnavailable what="Die Parkplätze" site="rothenburg.de" />
             ) : (
@@ -133,13 +180,13 @@ export default async function ParkenPage() {
           </section>
 
           <section aria-labelledby="laden-heading" className="flex flex-col gap-3">
-            <h2 id="laden-heading" className="text-lg font-bold">
+            <h2 id="laden-heading" className="text-2xl">
               E-Ladesäulen{data.charging.length > 0 && ` (${data.charging.length})`}
             </h2>
             {data.charging.length > 0 ? (
-              <ul className={CARD_GRID_HALF}>
+              <ul>
                 {data.charging.map((place) => (
-                  <PlaceCard key={place.id} place={place} />
+                  <PlaceRow key={place.id} place={place} plate="E" />
                 ))}
               </ul>
             ) : data.missing === "charging" ? (
@@ -150,7 +197,7 @@ export default async function ParkenPage() {
             ) : (
               <DataNotice>In den offenen Daten ist derzeit keine Ladesäule eingetragen.</DataNotice>
             )}
-            <p className="max-w-3xl rounded-card border border-[color:var(--color-border)] border-l-4 border-l-brand bg-[color:var(--color-muted)] px-card py-stack text-sm">
+            <p className="max-w-3xl rounded-card bg-[color:var(--color-muted)] px-card py-stack text-sm">
               Diese Liste ist nicht vollständig. Alle Ladesäulen, auch auf
               den Parkplätzen und bei Übernachtungsbetrieben, stehen in der{" "}
               <ExternalLink href={CHARGING_OVERVIEW_URL}>
@@ -159,33 +206,12 @@ export default async function ParkenPage() {
               . Prüfen Sie vor der Fahrt zusätzlich eine Lade-App – auch für
               deren Angaben kann keine Gewähr übernommen werden.
             </p>
+            <ElectricCarRules />
           </section>
         </div>
       )}
 
-      <section
-        aria-labelledby="eauto-heading"
-        className="flex max-w-3xl flex-col gap-2 rounded-card border border-[color:var(--color-border)] px-card py-stack text-sm"
-      >
-        <h2 id="eauto-heading" className="text-base font-bold">
-          Parken mit dem E-Auto
-        </h2>
-        <ul className="list-inside list-disc">
-          <li>
-            Auf öffentlichen Parkplätzen parken Elektroautos in Bayern 3
-            Stunden kostenlos (nicht auf Parkplätzen privater Anbieter).
-          </li>
-          <li>
-            In der Altstadt dürfen alle Fahrzeuge höchstens 2 Stunden parken.
-          </li>
-        </ul>
-        <p>
-          Quelle:{" "}
-          <ExternalLink href={CHARGING_OVERVIEW_URL}>
-            rothenburg.de – E-Tankstellen
-          </ExternalLink>
-        </p>
-      </section>
+      {!data && <ElectricCarRules />}
 
       <section
         aria-labelledby="fehlt-heading"

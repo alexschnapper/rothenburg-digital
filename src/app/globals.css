@@ -19,6 +19,16 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
   /* WCAG 1.4.8: Absätze höchstens rund 75 Zeichen breit */
   p {
     max-width: var(--measure);
@@ -58,6 +68,23 @@
 
   .skip-link:focus {
     top: 0;
+  }
+
+  /* Wegweiser (#192): Weinrot heißt „hier geht es weiter“. Die Spitze liegt
+     auf einem Pseudoelement, damit der Fokusrahmen nicht abgeschnitten wird. */
+  .sign {
+    position: relative;
+    isolation: isolate;
+    color: var(--color-brand-fg);
+  }
+
+  .sign::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-brand);
+    clip-path: polygon(0 0, calc(100% - 2rem) 0, 100% 50%, calc(100% - 2rem) 100%, 0 100%);
   }
 
   /* Markdown-Darstellung für Assistenten-Antworten (Chat.tsx). Kein
@@ -104,9 +131,8 @@
   }
 
   .prose-chat blockquote {
-    border-left: 3px solid var(--color-border);
-    padding-left: 0.75rem;
-    opacity: 0.85;
+    padding-left: 1.25rem;
+    color: var(--color-fg-muted);
   }
 
   .prose-chat a {
@@ -122,6 +148,11 @@
    Tailwind nicht scannt, und Regeln in einer Ebene fielen sonst weg. */
 .chart .ct {
   fill: var(--color-fg);
+}
+
+/* Grund unter offenen Zeichen auf einer Linie */
+.chart .cb {
+  fill: var(--color-bg);
 }
 
 .chart .cg {

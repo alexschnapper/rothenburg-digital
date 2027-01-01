@@ -23,9 +23,9 @@ export default function StatusBadge({ status }: { status: OpenStatus | null }) {
     : "Öffnungszeiten nicht angegeben";
   return (
     <p
-      className={`w-fit rounded-pill border px-3 py-0.5 text-xs font-semibold ${
+      className={`w-fit rounded-control border px-3 py-0.5 text-xs font-semibold ${
         open
-          ? "border-brand bg-brand text-white"
+          ? "border-[color:var(--color-fg)] bg-[color:var(--color-fg)] text-[color:var(--color-bg)]"
           : "border-[color:var(--color-border)]"
       }`}
     >

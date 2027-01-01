@@ -1,3 +1,4 @@
+import { CHECK_PATH, TRAFFIC_STATE, type CheckState } from "@/lib/opendata/checkMark";
 import { germanDate } from "@/lib/opendata/common";
 import {
   SEVERITIES,
@@ -23,7 +24,8 @@ import { CITY } from "@/lib/site";
  * Präsentationsattribute.
  *
  * Farbe trägt nie allein Bedeutung (WCAG 1.4.1): Linien unterscheiden sich
- * in Strich und Punktform, Flächen und Segmente tragen Symbol, Zahl und Wort.
+ * in Strich und Punktform, Flächen und Segmente tragen Zeichen, Zahl und Wort.
+ * Die Zeichen sind die Prüfquadrate der Seite (#192, `checkMark.ts`).
  */
 
 export type ChartName = "befunde-verlauf" | "ampel-verlauf" | "ampel-heute";
@@ -63,10 +65,10 @@ const LINE: Record<Severity, { color: string; dash: string; plural: string }> = 
   hinweis: { color: "#0369a1", dash: "2 3", plural: "Hinweise" },
 };
 
-const AREA: Record<Traffic, { fill: string; stroke: string; icon: string; label: string; plural: string }> = {
-  rot: { fill: "#fecaca", stroke: "#991b1b", icon: "✖", label: "Fehler", plural: "Fehler" },
-  gelb: { fill: "#fde68a", stroke: "#92400e", icon: "!", label: "Warnung", plural: "Warnungen" },
-  gruen: { fill: "#bbf7d0", stroke: "#166534", icon: "✓", label: "In Ordnung", plural: "In Ordnung" },
+const AREA: Record<Traffic, { fill: string; stroke: string; label: string; plural: string }> = {
+  rot: { fill: "#fecaca", stroke: "#991b1b", label: "Fehler", plural: "Fehler" },
+  gelb: { fill: "#fde68a", stroke: "#92400e", label: "Warnung", plural: "Warnungen" },
+  gruen: { fill: "#bbf7d0", stroke: "#166534", label: "In Ordnung", plural: "In Ordnung" },
 };
 
 /** „1 Warnung“, „14 Warnungen“, „0 Warnungen“ — Zahl und Wort passend. */
@@ -99,6 +101,16 @@ export function spreadLabels(ys: number[], gap = 16): number[] {
   return result;
 }
 
+/** Prüfquadrat mit linker oberer Ecke bei x, y. Gezeichnet statt als Schriftzeichen: gleich in jeder Schrift. */
+function mark(state: CheckState, x: number, y: number, size = 10, attributes = 'class="ct"'): string {
+  return `<path ${attributes} data-mark="${state}" transform="translate(${round(x)} ${round(y)}) scale(${size / 20})" d="${CHECK_PATH[state]}"/>`;
+}
+
+/** Quadrat, Zahl und Wort in einer Zeile; `y` ist die Grundlinie des Texts. */
+const markedLabel = (status: Traffic, count: number, x: number, y: number) =>
+  mark(TRAFFIC_STATE[status], x, y - 9) +
+  `<text class="ct" x="${round(x + 15)}" y="${round(y)}">${trafficCount(status, count)}</text>`;
+
 const BAR_WIDTH = 56;
 
 /**
@@ -128,10 +140,13 @@ function axis(max: number, xs: number[], history: HistoryEntry[], gridEnd: numbe
 
 function marker(severity: Severity, x: number, y: number): string {
   const { color } = LINE[severity];
-  const cls = `class="f-${severity}" fill="${color}"`;
-  if (severity === "fehler") return `<circle ${cls} cx="${round(x)}" cy="${round(y)}" r="4.5"/>`;
-  if (severity === "warnung") return `<rect ${cls} x="${round(x - 4.5)}" y="${round(y - 4.5)}" width="9" height="9"/>`;
-  return `<path ${cls} d="M ${round(x)} ${round(y - 5.5)} L ${round(x + 5.5)} ${round(y + 4.5)} L ${round(x - 5.5)} ${round(y + 4.5)} Z"/>`;
+  const size = 11;
+  const [left, top] = [x - size / 2, y - size / 2];
+  // Grund unter dem Quadrat, sonst liefe die Linie durch die offene Form
+  return (
+    `<rect class="cb" x="${round(left)}" y="${round(top)}" width="${size}" height="${size}" fill="#fff"/>` +
+    mark(severity, left, top, size, `class="f-${severity}" fill="${color}"`)
+  );
 }
 
 // ─── Die drei Charts ───────────────────────────────────────────────────────
@@ -197,7 +212,7 @@ function trafficHistoryChart(history: HistoryEntry[]): { body: string; desc: str
   const labelYs = spreadLabels(mids);
   const labelX = (area ? xs[last] : xs[last] + barWidth / 2) + 12;
   const labels = bands.map(({ status }, index) => {
-    return `<text class="ct" x="${round(labelX)}" y="${round(labelYs[index] + 4)}">${AREA[status].icon} ${trafficCount(status, latest.status[status])}</text>`;
+    return markedLabel(status, latest.status[status], labelX, labelYs[index] + 4);
   });
 
   const desc =
@@ -236,13 +251,14 @@ function trafficTodayChart(status: Record<Traffic, number>): { body: string; des
     if (value === 0 || total === 0) return "";
     const from = angle;
     angle += (value / total) * 360;
-    const { fill, stroke, icon } = AREA[key];
+    const { fill, stroke } = AREA[key];
     const mid = ((from + angle) / 2 - 90) * (Math.PI / 180);
     const r = (outer + inner) / 2;
     // Zahl im Segment nur, wenn es breit genug ist; die Legende nennt sie immer.
     const number =
       angle - from >= 24
-        ? `<text class="ct" x="${round(cx + r * Math.cos(mid))}" y="${round(cy + r * Math.sin(mid) + 5)}" text-anchor="middle" font-weight="700">${icon} ${value}</text>`
+        ? mark(TRAFFIC_STATE[key], cx + r * Math.cos(mid) - 12, cy + r * Math.sin(mid) - 5) +
+          `<text class="ct" x="${round(cx + r * Math.cos(mid) + 2)}" y="${round(cy + r * Math.sin(mid) + 4.5)}" font-weight="700">${value}</text>`
         : "";
     return `<path class="t-${key}" d="${ringSegment(cx, cy, outer, inner, from, angle)}" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>${number}`;
   });
@@ -250,11 +266,11 @@ function trafficTodayChart(status: Record<Traffic, number>): { body: string; des
     `<text class="ct" x="${cx}" y="${cy + 2}" text-anchor="middle" font-size="26" font-weight="700">${total}</text>` +
     `<text class="ct" x="${cx}" y="${cy + 22}" text-anchor="middle">Datensätze</text>`;
   const legend = TRAFFIC_ORDER.map((key, index) => {
-    const { fill, stroke, icon } = AREA[key];
+    const { fill, stroke } = AREA[key];
     const y = 70 + index * 34;
     return (
       `<rect class="t-${key}" x="252" y="${y - 13}" width="18" height="18" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>` +
-      `<text class="ct" x="278" y="${y + 1}">${icon} ${trafficCount(key, status[key])}</text>`
+      markedLabel(key, status[key], 280, y + 1)
     );
   });
   const desc =

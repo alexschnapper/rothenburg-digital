@@ -1,11 +1,14 @@
 import Link from "next/link";
 
 import Chat from "@/components/Chat";
+import CheckMark from "@/components/CheckMark";
 import ExternalLink from "@/components/ExternalLink";
+import Logo from "@/components/Logo";
 import PageShell, { PROSE } from "@/components/PageShell";
 import { flags } from "@/lib/flags";
 import { chatEnabled } from "@/lib/landing";
 import { llmConfigOrNull } from "@/lib/llm/provider";
+import { TRAFFIC_STATE } from "@/lib/opendata/checkMark";
 import { germanDate } from "@/lib/opendata/common";
 import { chartData, report } from "@/lib/opendata/reportFiles";
 import { INTRO, TAGLINE } from "@/lib/site";
@@ -18,8 +21,8 @@ import { WEBCAM_URL } from "@/lib/webcam";
 // neuen benutzt. `force-dynamic` erzwingt Server-Rendering pro Anfrage.
 export const dynamic = "force-dynamic";
 
-/** Bereiche mit eigener Seite (#44), dazu die Webcam der Stadt (#71). */
-const AREAS: { href: string; label: string; hint: string; external?: boolean }[] = [
+/** Bereiche mit eigener Seite (#44). */
+const AREAS: { href: string; label: string; hint: string }[] = [
   {
     href: "/parken",
     label: "Parken & E-Laden",
@@ -45,34 +48,23 @@ const AREAS: { href: string; label: string; hint: string; external?: boolean }[]
     label: "Notfall & Hitze",
     hint: "Defibrillatoren, Trinkbrunnen, kühle Orte",
   },
-  {
-    href: WEBCAM_URL,
-    label: "Webcam Marktplatz",
-    hint: "Aktuelles Bild der Stadt, auf rothenburg.de",
-    external: true,
-  },
 ];
 
 /**
- * Die Datenqualität steht vorn und größer als die übrigen Bereiche (#163):
- * Die Prüfung ist der Kern des Projekts. Die Zahlen kommen aus dem
- * eingecheckten Bericht (#80), also ohne Live-Abruf. Die ganze Fläche ist
- * anklickbar (`after:inset-0`), vorgelesen wird als Link nur die Überschrift.
+ * Die Prüfung als Reihe von Quadraten (#192), je Datensatz eines. Die Zahlen
+ * kommen aus dem eingecheckten Bericht (#80), also ohne Live-Abruf.
  */
 function QualityLead() {
   const { today, date } = chartData();
   const counts = [
-    { count: today.rot, label: "mit Fehlern" },
-    { count: today.gelb, label: "mit Warnungen" },
-    { count: today.gruen, label: "in Ordnung" },
-  ];
+    { status: "rot", label: "mit Fehlern" },
+    { status: "gelb", label: "mit Warnungen" },
+    { status: "gruen", label: "in Ordnung" },
+  ] as const;
   return (
-    <div className="relative flex flex-col gap-4 rounded-card border-2 border-[color:var(--color-brand-text)] bg-[color:var(--color-muted)] p-card sm:p-6">
-      <h3 className="text-xl font-extrabold sm:text-2xl">
-        <Link
-          href="/daten"
-          className="underline decoration-2 underline-offset-4 after:absolute after:inset-0 hover:text-brand"
-        >
+    <div className="flex flex-col gap-4 border-t-8 border-[color:var(--color-fg)] pt-5">
+      <h3 className="text-2xl sm:text-3xl">
+        <Link href="/daten" className="underline decoration-2 underline-offset-4 hover:text-brand">
           Datenqualität
         </Link>
       </h3>
@@ -80,10 +72,20 @@ function QualityLead() {
         Wie gut sind die offenen Daten? Jede Woche werden alle{" "}
         {report.datasets.length} Datensätze der Stadt automatisch geprüft.
       </p>
-      <ul className="flex flex-wrap gap-x-5 gap-y-3 sm:gap-x-8">
-        {counts.map(({ count, label }) => (
-          <li key={label} className="flex flex-col">
-            <span className="text-3xl font-extrabold text-brand">{count}</span>{" "}
+      <div aria-hidden="true" className="grid grid-cols-9 gap-2 sm:[grid-template-columns:repeat(18,minmax(0,1fr))]">
+        {counts.flatMap(({ status }) =>
+          report.datasets
+            .filter((dataset) => dataset.status === status)
+            .map((dataset) => (
+              <CheckMark key={dataset.id} state={TRAFFIC_STATE[status]} className="h-auto w-full max-w-16" />
+            )),
+        )}
+      </div>
+      <ul className="flex flex-wrap gap-x-10 gap-y-2">
+        {counts.map(({ status, label }) => (
+          <li key={status} className="flex items-center gap-2">
+            <CheckMark state={TRAFFIC_STATE[status]} />
+            <span className="font-display text-3xl font-bold">{today[status]}</span>{" "}
             <span className="text-sm">{label}</span>
           </li>
         ))}
@@ -93,29 +95,19 @@ function QualityLead() {
   );
 }
 
-/** Zeile zu einem Bereich: Name und Erklärung, durch Linien getrennt wie im Teaser (#163). */
-function AreaRow({ href, label, hint, external }: (typeof AREAS)[number]) {
-  const className =
-    "group grid gap-x-6 px-2 py-3 hover:bg-[color:var(--color-muted)] sm:grid-cols-[13rem_minmax(0,1fr)] sm:items-baseline";
-  const content = (
-    <>
-      <span className="text-sm font-bold underline underline-offset-4 group-hover:text-brand sm:text-base">
-        {label}
-      </span>{" "}
-      <span className="text-sm text-muted">{hint}</span>
-    </>
-  );
+/** Schild zu einem Bereich (#192): Name groß, Erklärung daneben bzw. darunter. */
+function AreaSign({ href, label, hint }: (typeof AREAS)[number]) {
   return (
-    <li className="border-b border-[color:var(--color-border)]">
-      {external ? (
-        <ExternalLink href={href} className={className}>
-          {content}
-        </ExternalLink>
-      ) : (
-        <Link href={href} className={className}>
-          {content}
-        </Link>
-      )}
+    <li className="min-w-0">
+      <Link
+        href={href}
+        className="sign group flex flex-wrap items-baseline justify-between gap-x-6 py-3 pl-4 pr-12 sm:py-4 sm:pl-6 sm:pr-14"
+      >
+        <span className="min-w-0 font-display text-2xl font-bold [overflow-wrap:anywhere] group-hover:underline sm:text-3xl">
+          {label}
+        </span>{" "}
+        <span className="min-w-0 text-sm">{hint}</span>
+      </Link>
     </li>
   );
 }
@@ -133,7 +125,7 @@ function PrivacyNotice({
   provider: { label: string; dataRegion: string } | null;
 }) {
   return (
-    <p className="rounded-card border border-[color:var(--color-border)] border-l-4 border-l-brand bg-[color:var(--color-muted)] px-card py-stack text-sm">
+    <p className="rounded-card bg-[color:var(--color-muted)] px-card py-stack text-sm">
       {provider ? (
         <>
           Ihre Eingaben werden zur Beantwortung an {provider.label} übermittelt
@@ -159,26 +151,17 @@ export default function HomePage() {
       header={
         <header className={`flex ${PROSE} flex-col gap-4`}>
           <div className="flex items-center gap-4">
-            {/* Statisches lokales SVG-Logo — next/image würde hier
-                `images.dangerouslyAllowSVG` in next.config voraussetzen. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/rothenburg_digital.svg"
-              alt="Rothenburg.digital Wappen-Logo mit Stadttor und Signalpunkt"
-              width={56}
-              height={56}
-              className="h-14 w-14 shrink-0 rounded-card"
-            />
+            <Logo />
             <div>
-              <p className="text-xs font-bold uppercase tracking-wide text-brand">
+              <p className="text-sm text-muted">
                 In Entwicklung &bull; Frühjahr 2027
               </p>
-              <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+              <h1 className="text-4xl">
                 Rothenburg Digital
               </h1>
             </div>
           </div>
-          <p className="text-base font-bold text-brand sm:text-lg">{TAGLINE}</p>
+          <p className="text-base font-bold sm:text-lg">{TAGLINE}</p>
           <p className="text-sm text-muted sm:text-base">
             {INTRO}{" "}
             <Link href="/ueber" className="underline">
@@ -198,20 +181,26 @@ export default function HomePage() {
       }
     >
       <section aria-labelledby="daten-heading" className="flex flex-col gap-3">
-        <h2 id="daten-heading" className="text-lg font-bold">
+        <h2 id="daten-heading" className="text-2xl">
           Offene Daten der Stadt
         </h2>
-        {/* Datenqualität (#80) zuerst, daneben bzw. darunter die Seiten für den Alltag. */}
+        {/* Alltag zuerst, dann die Prüfung als Beleg (#192). */}
         <nav
           aria-label="Offene Daten"
-          className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-10"
+          className="flex flex-col gap-section"
         >
+          <div className="flex flex-col gap-3">
+            <ul className="grid max-w-5xl grid-cols-1 gap-2">
+              {AREAS.map((area) => (
+                <AreaSign key={area.href} {...area} />
+              ))}
+            </ul>
+            <p className="text-sm">
+              Außerdem:{" "}
+              <ExternalLink href={WEBCAM_URL}>Webcam Marktplatz auf rothenburg.de</ExternalLink>
+            </p>
+          </div>
           <QualityLead />
-          <ul className="border-t border-[color:var(--color-border)]">
-            {AREAS.map((area) => (
-              <AreaRow key={area.href} {...area} />
-            ))}
-          </ul>
         </nav>
         <p className="text-sm">
           Was sonst noch läuft und was geplant ist:{" "}
@@ -232,7 +221,7 @@ export default function HomePage() {
               also nicht verloren. */}
           <details
             id="chat"
-            className="group max-w-3xl rounded-card border border-[color:var(--color-border)] open:border-brand"
+            className="group max-w-3xl rounded-card border border-[color:var(--color-border)] open:border-[color:var(--color-border-strong)]"
           >
             <summary className="flex cursor-pointer list-none items-center gap-3 rounded-card px-card py-stack hover:bg-[color:var(--color-muted)] [&::-webkit-details-marker]:hidden">
               <span className="flex flex-1 flex-col">

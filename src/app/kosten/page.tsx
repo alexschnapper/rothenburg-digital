@@ -233,7 +233,7 @@ export default function KostenPage() {
 
       <section
         aria-labelledby="bezahlt-heading"
-        className="flex max-w-3xl flex-col gap-2 rounded-card border border-[color:var(--color-border)] border-l-4 border-l-brand bg-[color:var(--color-muted)] px-card py-stack text-sm"
+        className="flex max-w-3xl flex-col gap-2 rounded-card bg-[color:var(--color-muted)] px-card py-stack text-sm"
       >
         <h2 id="bezahlt-heading" className="text-base font-bold">
           Tatsächlich bezahlt

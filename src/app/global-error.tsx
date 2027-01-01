@@ -23,10 +23,11 @@ export default function GlobalError({
           margin: "0 auto",
           padding: "2rem 1rem",
           lineHeight: 1.5,
+          colorScheme: "light dark",
         }}
       >
         <title>Fehler – Rothenburg Digital</title>
-        <p style={{ fontSize: "3.5rem", fontWeight: 800, color: "#8B1E3F", margin: 0 }}>500</p>
+        <p style={{ fontSize: "3.5rem", fontWeight: 800, lineHeight: 1, margin: 0 }}>500</p>
         <h1 style={{ fontSize: "1.5rem", margin: "0.5rem 0" }}>Interner Serverfehler</h1>
         <p>Auf unserer Seite ist etwas schiefgelaufen. Das liegt nicht an Ihnen.</p>
         <p>

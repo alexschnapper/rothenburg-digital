@@ -232,7 +232,7 @@ export default function Chat() {
   return (
     <section
       aria-labelledby="chat-heading"
-      className="flex flex-col gap-4 rounded-card border border-[color:var(--color-border)] bg-[color:var(--color-muted)] p-card"
+      className="flex flex-col gap-4"
     >
       <h2 id="chat-heading" className="sr-only">
         Chat mit dem digitalen Assistenten
@@ -263,13 +263,13 @@ export default function Chat() {
               }
               className={
                 m.role === "user"
-                  ? "self-end rounded-card bg-brand px-3 py-2 text-brand-fg max-w-[85%]"
-                  : "self-start rounded-card bg-[color:var(--color-bg)] px-3 py-2 border border-[color:var(--color-border)] max-w-[85%]"
+                  ? "bg-[color:var(--color-muted)] px-card py-stack"
+                  : "px-card pb-stack"
               }
             >
-              <span className="sr-only">
-                {m.role === "user" ? "Sie: " : "Assistent: "}
-              </span>
+              <p className="font-display text-lg font-bold">
+                {m.role === "user" ? "Sie" : "Assistent"}
+              </p>
               {m.role === "user" ? (
                 <p className="whitespace-pre-wrap">{messageText(m)}</p>
               ) : (
@@ -316,7 +316,7 @@ export default function Chat() {
           placeholder="Ihre Frage… (Eingabetaste = senden, Umschalt+Eingabe = neue Zeile)"
           rows={3}
           disabled={isLoading}
-          className="w-full resize-y rounded-control border border-[color:var(--color-border)] bg-[color:var(--color-bg)] px-3 py-2 disabled:opacity-50"
+          className="w-full resize-y rounded-control border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg)] px-3 py-2 placeholder:text-[color:var(--color-fg-muted)] disabled:opacity-50"
         />
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -330,7 +330,7 @@ export default function Chat() {
             <button
               type="button"
               onClick={stop}
-              className="rounded-control border border-[color:var(--color-border)] px-4 py-2"
+              className="rounded-control border border-[color:var(--color-border-strong)] px-4 py-2"
             >
               Abbrechen
             </button>

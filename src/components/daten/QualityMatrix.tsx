@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { SEVERITY_MARK } from "@/components/daten/Marks";
+import CheckMark from "@/components/CheckMark";
 import {
   RULE_LABEL,
   countText,
@@ -89,15 +89,14 @@ export function QualityMatrix({ datasets, columns, filter, total }: Props) {
                       </td>
                     );
                   }
-                  const mark = SEVERITY_MARK[finding.severity];
                   const count = countText(finding);
                   return (
                     <td key={column.rule} className="border-l border-[color:var(--color-border)] p-1 text-center">
                       <a
                         href={`#${findingAnchor(dataset.id, finding.rule)}`}
-                        className={`inline-flex min-h-8 min-w-11 items-center justify-center gap-1 rounded-control border-2 px-1.5 font-bold ${mark.className}`}
+                        className="inline-flex min-h-8 min-w-11 items-center justify-center gap-1.5 px-1 font-bold hover:bg-[color:var(--color-muted)]"
                       >
-                        <span aria-hidden="true">{mark.icon}</span>
+                        <CheckMark state={finding.severity} />
                         <span aria-hidden="true">{finding.count > 0 && finding.rule !== "referenz" ? finding.count : ""}</span>
                         {/* Linkzweck aus dem Link allein erkennbar (WCAG 2.4.9) */}
                         <span className="sr-only">
@@ -138,15 +137,9 @@ export function RuleList({ columns, filter, total }: Omit<Props, "datasets">) {
   return (
     <ul className="flex flex-col gap-2 text-sm">
       {columns.map((column) => {
-        const mark = SEVERITY_MARK[column.severity];
         return (
           <li key={column.rule} className="flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-control border-2 font-bold ${mark.className}`}
-            >
-              {mark.icon}
-            </span>
+            <CheckMark state={column.severity} />
             <Link
               href={`/daten${filterQuery({ ...filter, regel: column.rule })}#matrix-heading`}
               className="underline underline-offset-2"

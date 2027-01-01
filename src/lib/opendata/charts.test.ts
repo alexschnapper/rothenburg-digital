@@ -58,7 +58,9 @@ describe("chartSvg", () => {
     const svg = chartSvg("befunde-verlauf", several, { frame: false });
     expect(svg).toContain('stroke-dasharray="6 4"');
     expect(svg).toContain('stroke-dasharray="2 3"');
-    expect(svg.match(/<circle /g)).toHaveLength(3);
+    for (const state of ["fehler", "warnung", "hinweis"]) {
+      expect(svg.match(new RegExp(`data-mark="${state}"`, "g"))).toHaveLength(3);
+    }
     expect(svg).toContain("Warnungen (24)");
     expect(svg).toContain("Fehler (1)");
   });
@@ -66,8 +68,8 @@ describe("chartSvg", () => {
   it("Ampel-Verlauf: Fläche ab zwei Berichten, vorher ein Balken", () => {
     const area = chartSvg("ampel-verlauf", several, { frame: false });
     expect(area.match(/<polygon /g)).toHaveLength(3);
-    expect(area).toContain("✖ 1 Fehler");
-    expect(area).toContain("✓ 5 In Ordnung");
+    expect(area).toMatch(/data-mark="fehler"[^>]*\/><text[^>]*>1 Fehler</);
+    expect(area).toMatch(/data-mark="ok"[^>]*\/><text[^>]*>5 In Ordnung</);
 
     const bar = chartSvg("ampel-verlauf", one, { frame: false });
     expect(bar).not.toContain("<polygon");
@@ -77,8 +79,8 @@ describe("chartSvg", () => {
   it("Ring: Gesamtzahl in der Mitte, Legende mit Symbol, Zahl und Wort", () => {
     const svg = chartSvg("ampel-heute", one, { frame: false });
     expect(svg).toContain(">18</text>");
-    expect(svg).toContain("! 14 Warnungen");
-    expect(svg).toContain("✖ 2 Fehler");
+    expect(svg).toMatch(/data-mark="warnung"[^>]*\/><text[^>]*>14 Warnungen</);
+    expect(svg).toMatch(/data-mark="fehler"[^>]*\/><text[^>]*>2 Fehler</);
     expect(svg.match(/<path class="t-/g)).toHaveLength(3);
   });
 

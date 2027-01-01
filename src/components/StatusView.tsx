@@ -1,7 +1,14 @@
 import Link from "next/link";
 
+import Logo from "@/components/Logo";
 import ReportLink from "@/components/ReportLink";
 import type { HttpStatusInfo } from "@/lib/httpStatus";
+
+const WAYS = [
+  { href: "/", label: "Zur Startseite" },
+  { href: "/parken", label: "Parken & E-Laden" },
+  { href: "/essen-trinken", label: "Essen & Trinken" },
+];
 
 /**
  * Gemeinsamer Aufbau aller Fehlerseiten (Issue #54): Code groß, deutsche
@@ -25,27 +32,20 @@ export default function StatusView({
     <div className="mx-auto flex min-h-screen max-w-2xl flex-col gap-6 px-4 py-8">
       <main id="main-content" className="flex flex-1 flex-col gap-6">
         <div className="flex items-center gap-4">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/rothenburg_digital.svg"
-            alt=""
-            width={56}
-            height={56}
-            className="h-14 w-14 shrink-0 rounded-card"
-          />
-          <p className="text-sm font-bold uppercase tracking-wide text-brand">
+          <Logo />
+          <p className="font-display text-2xl font-bold">
             Rothenburg Digital
           </p>
         </div>
 
         <div className="flex flex-col gap-2">
           <p
-            className="text-6xl font-extrabold tabular-nums text-brand sm:text-7xl"
+            className="font-display text-7xl font-bold leading-none sm:text-8xl"
             aria-hidden="true"
           >
             {status.code}
           </p>
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+          <h1 className="text-4xl">
             <span className="sr-only">Fehler {status.code}: </span>
             {status.name}
           </h1>
@@ -54,20 +54,20 @@ export default function StatusView({
 
         {children}
 
-        <nav aria-label="Weiter" className="flex flex-wrap gap-3 text-sm">
-          {/* Nicht „… und zum Chat": Auf Prod zeigt `/` die Teaser-Seite. */}
-          <Link
-            href="/"
-            className="rounded-control bg-brand px-4 py-2 font-medium text-white underline-offset-2 hover:underline"
-          >
-            Zur Startseite
-          </Link>
-          <Link href="/parken" className="px-1 py-2 underline">
-            Parken &amp; E-Laden
-          </Link>
-          <Link href="/essen-trinken" className="px-1 py-2 underline">
-            Essen &amp; Trinken
-          </Link>
+        <nav aria-label="Weiter">
+          <ul className="grid gap-2">
+            {/* Nicht „… und zum Chat": Auf Prod zeigt `/` die Teaser-Seite. */}
+            {WAYS.map(({ href, label }) => (
+              <li key={href}>
+                <Link
+                  href={href}
+                  className="sign block py-3 pl-4 pr-12 font-display text-xl font-bold hover:underline sm:text-2xl"
+                >
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </nav>
 
         <p className="text-sm">

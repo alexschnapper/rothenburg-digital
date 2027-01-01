@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import CheckMark from "@/components/CheckMark";
 import ReportLink from "@/components/ReportLink";
 import { httpStatus } from "@/lib/httpStatus";
 
@@ -52,9 +53,10 @@ export default function ChatError({
   return (
     <div
       role="alert"
-      className="flex flex-col gap-2 rounded-card border border-red-700/40 bg-red-50 px-card py-stack text-sm text-red-900 dark:border-red-300/40 dark:bg-red-950/40 dark:text-red-100"
+      className="flex flex-col gap-2 rounded-card border-2 border-[color:var(--color-fg)] px-card py-stack text-sm"
     >
-      <p className="font-bold">
+      <p className="flex items-center gap-2 font-bold">
+        <CheckMark state="fehler" />
         {info ? `${info.code} · ${info.name}` : "Keine Verbindung"}
       </p>
       <p>

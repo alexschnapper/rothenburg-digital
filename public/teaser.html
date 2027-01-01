@@ -15,7 +15,6 @@
     /* Eigene Namen dieser Seite, Werte aus public/design/tokens.css */
     :root {
       --bg: var(--color-bg);
-      --card-bg: var(--color-muted);
       --text: var(--color-fg);
       --muted: var(--color-fg-muted);
       --primary: var(--color-brand-text);
@@ -23,7 +22,6 @@
       --primary-fg: var(--color-brand-fg);
       --border: var(--color-border);
       --focus-ring: var(--color-focus);
-      --claim-color: var(--color-brand-text);
     }
 
     * {
@@ -78,37 +76,36 @@
       margin-bottom: 1.5rem;
     }
 
-    .badge {
-      display: inline-block;
-      font-size: var(--text-xs);
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 0.3rem 0.75rem;
-      border-radius: var(--radius-pill);
-      background: var(--border);
-      color: var(--text);
-      margin-bottom: 0.35rem;
+    .logo {
+      flex-shrink: 0;
+    }
+
+    .status {
+      color: var(--muted);
     }
 
     .claim {
-      font-size: 1rem;
-      font-weight: 800;
-      color: var(--claim-color);
+      font-size: var(--text-lg);
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    h1,
+    h2 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      line-height: 1.2;
+      overflow-wrap: break-word;
     }
 
     h1 {
-      font-size: 2.25rem;
-      font-weight: 800;
-      line-height: 1.2;
-      margin-bottom: 1rem;
-      letter-spacing: -0.02em;
+      font-size: var(--text-4xl);
     }
 
     .lead {
-      font-size: var(--text-lg);
+      font-size: var(--text-base);
       color: var(--muted);
-      font-weight: 500;
+      max-width: var(--measure);
     }
 
     section {
@@ -116,8 +113,7 @@
     }
 
     h2 {
-      font-size: var(--text-xl);
-      line-height: 1.4;
+      font-size: var(--text-2xl);
       margin-bottom: 0.75rem;
     }
 
@@ -137,11 +133,11 @@
 
     /* Was läuft: Begriff und Erklärung, durch Linien getrennt */
     .running {
-      border-top: 2px solid var(--border);
+      border-top: 1px solid var(--color-border-strong);
     }
 
     .running div {
-      border-bottom: 2px solid var(--border);
+      border-bottom: 1px solid var(--color-border-strong);
       padding: 1rem 0;
     }
 
@@ -183,7 +179,6 @@
       text-decoration: none;
       padding: 0.85rem 1.5rem;
       border-radius: var(--radius-control);
-      transition: background-color 0.2s, transform 0.1s;
       min-height: 48px;
     }
 
@@ -203,26 +198,24 @@
     }
 
     .btn-secondary {
-      background-color: var(--card-bg);
       color: var(--text);
-      border: 2px solid var(--border);
+      border: 2px solid var(--color-border-strong);
     }
 
     .btn-secondary:hover {
-      background-color: var(--border);
+      text-decoration: underline;
     }
 
     footer {
-      border-top: 2px solid var(--border);
+      border-top: 1px solid var(--border);
       padding-top: 1.5rem;
-      font-size: var(--text-sm);
+      font-size: var(--text-xs);
       color: var(--muted);
     }
 
     footer a {
-      color: var(--primary);
+      color: inherit;
       text-decoration: underline;
-      font-weight: 600;
     }
 
     footer a:hover {
@@ -248,13 +241,13 @@
   <div class="container">
     <header role="banner">
       <div class="header-branding">
-        <img src="rothenburg_digital.svg" alt="Rothenburg.digital Wappen-Logo mit Stadttor und Signalpunkt" width="64" height="64" style="border-radius: var(--radius-card);">
+        <img class="logo" src="rothenburg_digital.svg" alt="" width="64" height="64">
         <div>
-          <span class="badge">In Entwicklung • Frühjahr 2027</span>
-          <p class="claim">Offene Daten für Rothenburg ob der Tauber – geprüft, ergänzt, anschlussfähig.</p>
+          <p class="status">In Entwicklung • Frühjahr 2027</p>
+          <h1>rothenburg.digital</h1>
         </div>
       </div>
-      <h1>rothenburg.digital</h1>
+      <p class="claim">Offene Daten für Rothenburg ob der Tauber – geprüft, ergänzt, anschlussfähig.</p>
       <p class="lead">Eine unabhängige Civic-Tech-Initiative von Alexander Schnapper. Sie prüft die offenen Daten der Stadt regelmäßig, bereitet sie verständlich auf und macht sichtbar, wo die Datenbasis noch Lücken hat.</p>
     </header>
 

@@ -148,7 +148,7 @@ jobs:
               "$DEPLOY_CHECK_URL/datenschutz" | grep -q "$NEXT_PUBLIC_BUILD_SHA"; then
               echo "Läuft: $NEXT_PUBLIC_BUILD_SHA"
               missing=""
-              for path in /teaser.html /design/tokens.css /fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2; do
+              for path in /teaser.html /design/tokens.css /fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2 /fonts/barlow-semi-condensed-latin-700-normal.woff2; do
                 curl -fsS -o /dev/null ${DEPLOY_CHECK_AUTH:+--user "$DEPLOY_CHECK_AUTH"} \
                   "$DEPLOY_CHECK_URL$path" || missing="$missing $path"
               done
