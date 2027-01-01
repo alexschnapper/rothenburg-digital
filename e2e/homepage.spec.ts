@@ -93,21 +93,23 @@ test.describe("Startseite", () => {
     await expect(page.getByText("Sensorik & Klima")).toHaveCount(0);
   });
 
-  test("Datenqualität steht vorn, mit den Zahlen aus dem Bericht (#163)", async ({ page }) => {
+  test("Alltag zuerst, darunter die Datenqualität mit den Zahlen aus dem Bericht (#192)", async ({ page }) => {
     await page.goto("/");
 
     const nav = page.getByRole("navigation", { name: "Offene Daten" });
-    await expect(nav.getByRole("link").first()).toHaveText("Datenqualität");
+    await expect(nav.getByRole("link").first()).toContainText("Parken & E-Laden");
 
     // Die drei Zahlen ergeben zusammen alle geprüften Datensätze.
-    const lead = nav.locator("> div");
+    const lead = nav.locator("> div").filter({ has: page.getByRole("heading", { name: "Datenqualität" }) });
     const total = Number((await lead.innerText()).match(/alle (\d+) Datensätze/)?.[1]);
     const counts = await lead.getByRole("listitem").allInnerTexts();
     expect(counts).toHaveLength(3);
     expect(counts.reduce((sum, text) => sum + parseInt(text, 10), 0)).toBe(total);
 
-    // Die ganze Fläche führt zum Bericht, nicht nur die Überschrift.
-    await lead.click({ position: { x: 10, y: 10 } });
+    // Je Datensatz ein Quadrat
+    await expect(lead.locator("div[aria-hidden] svg")).toHaveCount(total);
+
+    await lead.getByRole("link", { name: "Datenqualität" }).click();
     await expect(page).toHaveURL(/\/daten$/);
   });
 

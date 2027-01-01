@@ -59,7 +59,7 @@ export default function PageShell({ title, intro, header, footer, width = "wide"
           <Link href="/" className="text-sm underline text-muted print:hidden">
             &larr; Zur Startseite
           </Link>
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>
+          <h1 className="text-4xl">{title}</h1>
           {intro && <p className="text-sm text-muted sm:text-base">{intro}</p>}
         </header>
       )}

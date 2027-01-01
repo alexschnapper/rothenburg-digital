@@ -36,6 +36,7 @@ const config: Config = {
       },
       fontFamily: {
         sans: ["var(--font-sans)"],
+        display: ["var(--font-display)"],
       },
       // Skala aus den Tokens; `text-sm` ist bereits 16 px, `text-xs` nur für
       // kurze Beschriftungen, nicht für Fließtext.
@@ -47,6 +48,7 @@ const config: Config = {
         xl: ["var(--text-xl)", { lineHeight: "1.4" }],
         "2xl": ["var(--text-2xl)", { lineHeight: "1.3" }],
         "3xl": ["var(--text-3xl)", { lineHeight: "1.25" }],
+        "4xl": ["var(--text-4xl)", { lineHeight: "1.1" }],
       },
       // Ergänzt die Tailwind-Stufen, z. B. `p-card`, `gap-section`.
       spacing: {

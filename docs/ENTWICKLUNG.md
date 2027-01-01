@@ -542,24 +542,29 @@ und MIT-Lizenz stehen in [`.claude/skills/FLOW.md`](../.claude/skills/FLOW.md).
 
 ### Design-Tokens und Schrift (#119)
 
+Was Farben, Zeichen und Formen bedeuten, steht in [`DESIGN.md`](./DESIGN.md)
+(#192). Hier geht es um die Technik.
+
 - **Eine Quelle:** `public/design/tokens.css` enthält Farben (hell und
   dunkel), Schrift, Schriftgrößen, Zeilenhöhe und Zeilenlänge. Die App bindet
   die Datei in `src/app/globals.css` ein, Tailwind liest die Variablen über
   `tailwind.config.ts` (`text-muted`, `text-brand`, `bg-brand`, Größen
-  `text-xs` bis `text-3xl`). `public/teaser.html` bindet dieselbe Datei
+  `text-xs` bis `text-4xl`). `public/teaser.html` bindet dieselbe Datei
   direkt ein. Deshalb liegt sie unter `public/` und braucht keinen Build.
 - **Schrift:** Atkinson Hyperlegible Next (Braille Institute, SIL OFL),
   selbst gehostet unter `public/fonts/` samt Lizenz, nur der lateinische
   Bereich. Bewusst per `@font-face` in den Tokens statt `next/font`: Die
   statische Teaser-Seite braucht dieselben Dateien, und der Build auf dem
   Server muss nichts aus dem Netz laden. `layout.tsx` lädt die Datei vorab.
+  Für Überschriften kommt Barlow Semi Condensed in einem Schnitt dazu
+  (`font-display`, #192), ebenfalls selbst gehostet und unter SIL OFL.
 - **Größen:** `text-sm` ist 16 px und damit die kleinste Größe für
   Fließtext; `text-xs` (14 px) nur für kurze Beschriftungen wie Abzeichen
   oder die Fußzeile. Absätze höchstens `--measure` (75 Zeichen) breit.
 - **Radien nach Aufgabe:** `rounded-control` (Knöpfe, Eingabefelder, Marken),
   `rounded-card` (Karten, Kästen), `rounded-pill` (runde Etiketten). Die
   Tailwind-Stufen wie `rounded-lg` gibt es bewusst nicht mehr, sie bleiben
-  ohne Wirkung (#163).
+  ohne Wirkung (#163). Seit #192 sind `control` und `card` eckig (Wert 0).
 - **Feste Abstände:** `gap-section` zwischen Abschnitten, `p-card` in Karten,
   `px-card py-stack` in Hinweiskästen, `gap-stack` zwischen Karten. Für alles
   Übrige gelten die normalen Tailwind-Stufen.
@@ -587,6 +592,8 @@ Schrift aus `public/fonts/` ein (#119); beides muss mit ausgeliefert werden.
 statischen Seite, die vor der App unter rothenburg.digital lief. Sie kamen mit
 dem Merge von `main` ins Repository (Issue #19). Das SVG ist gleichzeitig das
 Logo in der `README.md`.
+Seit #192 zeigen auch die App-Icons dieses Motiv (`node scripts/generate-icons.mjs`);
+in `error_docs/` ist es eingebettet.
 
 Beide liegen in `public/`, und das ist Bedingung, nicht Geschmack: die
 Teaser-Seite verweist **relativ** auf `rothenburg_digital.svg`. Außerhalb von

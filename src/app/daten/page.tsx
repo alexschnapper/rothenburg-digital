@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 
 import ExternalLink from "@/components/ExternalLink";
 import PageShell from "@/components/PageShell";
-import { SEVERITY_MARK, StatusBadge } from "@/components/daten/Marks";
+import CheckMark from "@/components/CheckMark";
+import { StatusBadge } from "@/components/daten/Marks";
 import { ChartFigure, QualityHistory } from "@/components/daten/QualityHistory";
 import { QualityMatrix, RuleList } from "@/components/daten/QualityMatrix";
 import { germanDate } from "@/lib/opendata/common";
@@ -77,28 +78,32 @@ function UsageLine({ dataset }: { dataset: DatasetReport }) {
  */
 function DatasetCard({ dataset }: { dataset: DatasetReport }) {
   const stand = germanDate(dataset.modified);
+  // Schwerste zuerst, innerhalb einer Stufe wie im Bericht
+  const findings = SEVERITIES.flatMap((severity) =>
+    dataset.findings.filter((finding) => finding.severity === severity),
+  );
   return (
     <li
       id={dataset.id}
-      className="flex scroll-mt-4 flex-col gap-2 rounded-card border border-[color:var(--color-border)] bg-[color:var(--color-muted)] p-card target:outline target:outline-4 target:outline-[color:var(--color-focus)] print:break-inside-avoid"
+      className="grid scroll-mt-4 grid-cols-1 gap-x-10 gap-y-3 border-t border-[color:var(--color-border-strong)] py-5 target:outline target:outline-4 target:outline-[color:var(--color-focus)] lg:grid-cols-[minmax(0,22rem)_minmax(0,48rem)] print:break-inside-avoid"
     >
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <h3 className="text-base font-bold leading-tight">
-          <ExternalLink href={dataset.pageUrl} className="underline underline-offset-2">
+      <div className="flex min-w-0 flex-col gap-1">
+        <h3 className="text-xl">
+          <ExternalLink href={dataset.pageUrl} className="underline underline-offset-4">
             {dataset.title}
           </ExternalLink>
         </h3>
         <StatusBadge status={dataset.status} />
+        <p className="text-sm text-muted">
+          {dataset.items === null ? "Nicht abrufbar" : `${dataset.items} ${dataset.items === 1 ? "Eintrag" : "Einträge"}`}
+          {stand ? ` · Stand ${stand}` : ""}
+          {` · Lizenz: ${dataset.license ?? "keine Angabe"}`}
+        </p>
+        <UsageLine dataset={dataset} />
       </div>
-      <p className="text-sm text-muted">
-        {dataset.items === null ? "Nicht abrufbar" : `${dataset.items} Einträge`}
-        {stand ? ` · Stand ${stand}` : ""}
-        {` · Lizenz: ${dataset.license ?? "keine Angabe"}`}
-      </p>
-      <UsageLine dataset={dataset} />
-      {dataset.findings.length > 0 && (
-        <ul className="flex flex-col gap-1.5 text-sm">
-          {dataset.findings.map((finding) => {
+      {findings.length > 0 && (
+        <ul className="flex flex-col gap-1.5 text-sm lg:-mt-0.5">
+          {findings.map((finding) => {
             const count = countText(finding);
             return (
               <li
@@ -106,12 +111,7 @@ function DatasetCard({ dataset }: { dataset: DatasetReport }) {
                 id={findingAnchor(dataset.id, finding.rule)}
                 className="flex scroll-mt-4 gap-2 rounded-control p-1 target:outline target:outline-4 target:outline-[color:var(--color-focus)]"
               >
-                <span
-                  aria-hidden="true"
-                  className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-control border-2 text-xs font-bold ${SEVERITY_MARK[finding.severity].className}`}
-                >
-                  {SEVERITY_MARK[finding.severity].icon}
-                </span>
+                <CheckMark state={finding.severity} className="mt-[0.2em] h-[1.1em] w-[1.1em]" />
                 <span className="min-w-0">
                   <span className="font-semibold">
                     {SEVERITY_LABEL[finding.severity]} · {RULE_LABEL[finding.rule]}:
@@ -254,7 +254,7 @@ export default async function DatenPage({
         className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,48rem)_minmax(0,22rem)]"
       >
         <div className="flex flex-col gap-3">
-          <h2 id="ueberblick-heading" className="text-lg font-bold">
+          <h2 id="ueberblick-heading" className="text-2xl">
             Überblick
           </h2>
           <p className="text-sm sm:text-base">
@@ -290,16 +290,17 @@ export default async function DatenPage({
       {/* Desktop zuerst: Matrix und Verlauf nebeneinander, auf dem Handy untereinander. */}
       <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] print:block">
         <section aria-labelledby="matrix-heading" className="flex min-w-0 flex-col gap-3">
-          <h2 id="matrix-heading" className="scroll-mt-4 text-lg font-bold">
+          <h2 id="matrix-heading" className="scroll-mt-4 text-2xl">
             Befunde nach Regel
           </h2>
           <p className="hidden max-w-3xl text-sm lg:block print:block">
             Je Zeile ein Datensatz, je Spalte eine Prüfregel. Eine Zelle führt
             zum Befund mit Beispielen, ein Spaltenkopf filtert nach der Regel.
-            Zeichen: <span aria-hidden="true">✖</span> Fehler,{" "}
-            <span aria-hidden="true">!</span> Warnung,{" "}
-            <span aria-hidden="true">i</span> Hinweis, die Zahl nennt die
-            betroffenen Einträge.
+            Zeichen:{" "}
+            <CheckMark state="fehler" className="inline h-[1em] w-[1em]" /> Fehler,{" "}
+            <CheckMark state="warnung" className="inline h-[1em] w-[1em]" /> Warnung,{" "}
+            <CheckMark state="hinweis" className="inline h-[1em] w-[1em]" /> Hinweis, die
+            Zahl nennt die betroffenen Einträge.
           </p>
           <div className="hidden lg:block print:block">
             <QualityMatrix datasets={datasets} columns={columns} filter={filter} total={total} />
@@ -314,7 +315,7 @@ export default async function DatenPage({
         </section>
 
         <section aria-labelledby="verlauf-heading" className="flex min-w-0 flex-col gap-3 print:mt-8">
-          <h2 id="verlauf-heading" className="text-lg font-bold">
+          <h2 id="verlauf-heading" className="text-2xl">
             Verlauf
           </h2>
           <QualityHistory data={charts} />
@@ -322,10 +323,10 @@ export default async function DatenPage({
       </div>
 
       <section aria-labelledby="datensaetze-heading" className="flex flex-col gap-3">
-        <h2 id="datensaetze-heading" className="text-lg font-bold">
+        <h2 id="datensaetze-heading" className="text-2xl">
           Befunde je Datensatz
         </h2>
-        <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2 2xl:grid-cols-3 [&>li]:break-words print:block print:space-y-3">
+        <ul className="border-b border-[color:var(--color-border-strong)] [&>li]:break-words">
           {datasets.map((dataset) => (
             <DatasetCard key={dataset.id} dataset={dataset} />
           ))}
