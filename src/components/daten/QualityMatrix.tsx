@@ -31,11 +31,12 @@ export function QualityMatrix({ datasets, columns, filter, total }: Props) {
   }
   return (
     // Breiter als der Bildschirm? Dann per Tastatur scrollbar (WCAG 2.1.1).
+    // `relative` hält die versteckten Texte (`sr-only`) im Scrollbereich.
     <div
       role="region"
       aria-labelledby="matrix-caption"
       tabIndex={0}
-      className="overflow-x-auto rounded-card border border-[color:var(--color-border)] print:overflow-visible print:border-0"
+      className="relative overflow-x-auto rounded-card border border-[color:var(--color-border)] print:overflow-visible print:border-0"
     >
       <table className="w-full border-collapse text-sm">
         <caption id="matrix-caption" className="sr-only">
@@ -138,15 +139,15 @@ export function RuleList({ columns, filter, total }: Omit<Props, "datasets">) {
     <ul className="flex flex-col gap-2 text-sm">
       {columns.map((column) => {
         return (
-          <li key={column.rule} className="flex items-center gap-2">
-            <CheckMark state={column.severity} />
-            <Link
-              href={`/daten${filterQuery({ ...filter, regel: column.rule })}#matrix-heading`}
-              className="underline underline-offset-2"
-            >
-              {RULE_LABEL[column.rule]}
-            </Link>
-            <span>
+          <li key={column.rule} className="flex items-start gap-2">
+            <CheckMark state={column.severity} className="mt-[0.2em] h-[1.1em] w-[1.1em]" />
+            <span className="min-w-0">
+              <Link
+                href={`/daten${filterQuery({ ...filter, regel: column.rule })}#matrix-heading`}
+                className="underline underline-offset-2"
+              >
+                {RULE_LABEL[column.rule]}
+              </Link>{" "}
               ({SEVERITY_LABEL[column.severity]}): {column.datasets} von {total}{" "}
               Datensätzen
             </span>

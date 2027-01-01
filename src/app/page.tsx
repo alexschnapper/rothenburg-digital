@@ -137,7 +137,7 @@ function PrivacyNotice({
       Geben Sie <strong>keine personenbezogenen Daten</strong> ein (z.&nbsp;B.
       Namen, Adresse, Gesundheitsangaben). Antworten können Fehler enthalten
       – verbindlich ist die Auskunft der Stadt.{" "}
-      <Link href="/datenschutz" className="whitespace-nowrap font-medium underline">
+      <Link href="/datenschutz" className="font-medium underline">
         Mehr zum Datenschutz
       </Link>
       .
@@ -150,9 +150,10 @@ export default function HomePage() {
     <PageShell
       header={
         <header className={`flex ${PROSE} flex-col gap-4`}>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <Logo />
-            <div>
+            {/* Bei großer Schrift unter dem Logo statt daneben */}
+            <div className="min-w-0 flex-[1_1_9rem]">
               <p className="text-sm text-muted">
                 In Entwicklung &bull; Frühjahr 2027
               </p>
@@ -224,7 +225,7 @@ export default function HomePage() {
             className="group max-w-3xl rounded-card border border-[color:var(--color-border)] open:border-[color:var(--color-border-strong)]"
           >
             <summary className="flex cursor-pointer list-none items-center gap-3 rounded-card px-card py-stack hover:bg-[color:var(--color-muted)] [&::-webkit-details-marker]:hidden">
-              <span className="flex flex-1 flex-col">
+              <span className="flex min-w-0 flex-1 flex-col">
                 <span className="text-sm font-bold sm:text-base">
                   Demonstrator: Fragen an die offenen Daten
                 </span>

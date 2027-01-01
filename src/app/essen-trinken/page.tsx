@@ -44,7 +44,7 @@ function RestaurantCard({
       <StatusBadge status={status} />
 
       {restaurant.description && (
-        <p className="line-clamp-3 text-sm">{restaurant.description}</p>
+        <p className="text-sm">{restaurant.description}</p>
       )}
 
       {restaurant.hoursLines.length > 0 && (
@@ -66,7 +66,7 @@ function RestaurantCard({
           Auf der Karte zeigen
         </ExternalLink>
         {restaurant.phone && (
-          <a href={`tel:${restaurant.phone.replace(/[^\d+]/g, "")}`} className="underline">
+          <a href={`tel:${restaurant.phone.replace(/[^\d+]/g, "")}`} className="min-w-0 underline">
             {restaurant.phone}
           </a>
         )}

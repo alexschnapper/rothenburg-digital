@@ -29,14 +29,15 @@ export const dynamic = "force-dynamic";
 function PlaceRow({ place, plate = "P" }: { place: Place; plate?: string }) {
   const sign = /^P\d+$/.test(place.label) ? place.label : plate;
   return (
-    <li className="grid grid-cols-[3.75rem_minmax(0,1fr)] gap-x-4 border-t border-[color:var(--color-border-strong)] py-4 print:break-inside-avoid">
+    <li className="flex flex-wrap items-start gap-x-4 gap-y-2 border-t border-[color:var(--color-border-strong)] py-4 print:break-inside-avoid">
       <span
         aria-hidden="true"
-        className="h-fit border-4 border-[color:var(--color-fg)] py-0.5 text-center font-display text-2xl font-bold"
+        className="w-[3.75rem] shrink-0 border-4 border-[color:var(--color-fg)] py-0.5 text-center font-display text-2xl font-bold"
       >
         {sign}
       </span>
-      <div className="flex min-w-0 flex-col gap-2 text-sm">
+      {/* Bei großer Schrift unter der Tafel statt daneben */}
+      <div className="flex min-w-0 flex-[1_1_12rem] flex-col gap-2 text-sm">
         <div>
           <h3 className="text-xl">{place.name}</h3>
           {place.address && <p>{place.address}</p>}

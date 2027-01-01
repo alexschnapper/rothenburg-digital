@@ -16,6 +16,8 @@
     font-family: var(--font-sans);
     font-size: var(--text-sm);
     line-height: var(--leading-body);
+    /* Lange Wörter brechen um, statt die Seite zu verbreitern (WCAG 1.4.10) */
+    overflow-wrap: break-word;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -57,8 +59,10 @@
   /* Skip-to-content Link — sichtbar bei Fokus */
   .skip-link {
     position: absolute;
-    top: -100px;
+    top: 0;
     left: 0;
+    /* Eigene Höhe statt fester Pixel: Mit großer Schrift ist er höher (#192) */
+    transform: translateY(-101%);
     background: var(--color-brand);
     color: var(--color-brand-fg);
     padding: 0.75rem 1rem;
@@ -67,7 +71,7 @@
   }
 
   .skip-link:focus {
-    top: 0;
+    transform: none;
   }
 
   /* Wegweiser (#192): Weinrot heißt „hier geht es weiter“. Die Spitze liegt
