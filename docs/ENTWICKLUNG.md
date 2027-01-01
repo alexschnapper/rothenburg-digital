@@ -586,7 +586,10 @@ Was Farben, Zeichen und Formen bedeuten, steht in [`DESIGN.md`](./DESIGN.md)
 - **Prüfung:** `e2e/barrierefreiheit.spec.ts` prüft jede Seite und den
   Teaser hell und dunkel mit axe nach WCAG 2.0 bis 2.2 bis Stufe AAA,
   u. a. `color-contrast-enhanced` (7:1). Was axe nicht sieht
-  (Verständlichkeit, Tastaturabläufe, Screenreader-Ansagen), bleibt Handarbeit.
+  (Verständlichkeit, Tastaturabläufe), bleibt Handarbeit. Tests mit einem
+  Screenreader wie VoiceOver gehören nicht zum Umfang (Entscheidung vom
+  01.01.2027). Die Auszeichnung dafür bleibt Pflicht; dass die Seiten mit
+  Screenreader geprüft seien, darf deshalb nirgends stehen.
 
 ## Teaser-Seite und Doc-Root
 
