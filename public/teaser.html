@@ -33,7 +33,8 @@
     /* Tastatur-Sprunglink für Screenreader / WAVE */
     .skip-link {
       position: absolute;
-      top: -100px;
+      top: 0;
+      transform: translateY(-101%);
       left: 0;
       background: var(--primary-bg);
       color: var(--primary-fg);
@@ -42,10 +43,10 @@
       text-decoration: none;
       font-weight: 700;
       border-radius: 0 0 var(--radius-card) 0;
-      transition: top 0.2s;
+      transition: transform 0.2s;
     }
     .skip-link:focus {
-      top: 0;
+      transform: none;
       outline: 3px solid var(--focus-ring);
     }
 
@@ -58,11 +59,13 @@
       padding: 2rem 1rem;
       display: flex;
       justify-content: center;
+      overflow-wrap: break-word;
     }
 
     .container {
       max-width: 760px;
       width: 100%;
+      min-width: 0;
     }
 
     header {
@@ -71,9 +74,16 @@
 
     .header-branding {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 1.25rem;
+      gap: 0.5rem 1.25rem;
       margin-bottom: 1.5rem;
+    }
+
+    /* Bei großer Schrift unter dem Logo statt daneben */
+    .header-branding div {
+      flex: 1 1 9rem;
+      min-width: 0;
     }
 
     .logo {
@@ -145,7 +155,7 @@
       font-weight: 700;
     }
 
-    @media (min-width: 600px) {
+    @media (min-width: 37.5rem) {
       .running div {
         display: grid;
         grid-template-columns: 13rem 1fr;
@@ -244,7 +254,7 @@
         <img class="logo" src="rothenburg_digital.svg" alt="" width="64" height="64">
         <div>
           <p class="status">In Entwicklung • Frühjahr 2027</p>
-          <h1>rothenburg.digital</h1>
+          <h1>rothenburg.<wbr>digital</h1>
         </div>
       </div>
       <p class="claim">Offene Daten für Rothenburg ob der Tauber – geprüft, ergänzt, anschlussfähig.</p>

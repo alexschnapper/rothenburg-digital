@@ -580,6 +580,9 @@ Was Farben, Zeichen und Formen bedeuten, steht in [`DESIGN.md`](./DESIGN.md)
 - **Ausnahmen mit festen Werten:** `themeColor` in `layout.tsx` und die
   Chart-Farben in `src/lib/opendata/charts.ts` (die Charts gehen auch als
   eigenständige SVG/PNG hinaus). Beide verweisen auf die Tokens.
+- **Große Schrift:** Die Umbruchpunkte (`sm` bis `2xl`) stehen in `rem`. Wer im
+  Browser eine größere Schrift einstellt, bekommt so das schmale Layout.
+  `e2e/grosse-schrift.spec.ts` prüft jede Seite mit doppelter Schriftgröße (#192).
 - **Prüfung:** `e2e/barrierefreiheit.spec.ts` prüft jede Seite und den
   Teaser hell und dunkel mit axe nach WCAG 2.0 bis 2.2 bis Stufe AAA,
   u. a. `color-contrast-enhanced` (7:1). Was axe nicht sieht

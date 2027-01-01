@@ -16,11 +16,11 @@
   @media (prefers-color-scheme: dark) {
     :root { --bg:#0a0a0a; --fg:#f4f4f5; --muted:#d4d4d8; --border:#3f3f46; --focus:#e8b4c3; }
   }
-  body { margin:0; background:var(--bg); color:var(--fg); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.5; }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.5; overflow-wrap:break-word; }
   main { max-width:36rem; margin:0 auto; padding:2rem 1rem; display:flex; flex-direction:column; gap:1.25rem; }
-  .head { display:flex; align-items:center; gap:1rem; }
+  .head { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1rem; }
   .logo { width:56px; height:56px; flex-shrink:0; }
-  .brand { font-size:1.4rem; font-weight:700; }
+  .brand { flex:1 1 9rem; min-width:0; font-size:1.4rem; font-weight:700; }
   .code { font-size:5rem; font-weight:800; line-height:1; margin:0; }
   h1 { font-size:2rem; line-height:1.2; margin:0; overflow-wrap:break-word; }
   p { margin:0; }

@@ -26,7 +26,7 @@ function ProjectCard({ project }: { project: Project }) {
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           {links.map(({ label, href }) =>
             href.startsWith("/") ? (
-              <Link key={href} href={href} className="underline">
+              <Link key={href} href={href} className="min-w-0 underline">
                 {label}
               </Link>
             ) : (

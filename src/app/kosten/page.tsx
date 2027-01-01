@@ -118,7 +118,7 @@ export default function KostenPage() {
           Überblick
         </h2>
         {summary.since ? (
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+          <div className="grid grid-cols-1 gap-2 min-[20rem]:grid-cols-2 md:grid-cols-4 sm:gap-3">
             <StatTile label="Heute" totals={summary.today} />
             <StatTile label="Letzte 7 Tage" totals={summary.last7Days} />
             <StatTile label="Dieser Monat" totals={summary.thisMonth} />
@@ -139,7 +139,7 @@ export default function KostenPage() {
             <h2 id="tage-heading" className="text-lg font-bold">
               Die letzten 30 Tage
             </h2>
-            <div className="overflow-x-auto">
+            <div className="relative overflow-x-auto">
               <table className="w-full text-sm tabular-nums">
                 <caption className="sr-only">
                   Anfragen, Token und geschätzte Kosten pro Tag, neuester Tag
@@ -189,7 +189,7 @@ export default function KostenPage() {
             <h2 id="monate-heading" className="text-lg font-bold">
               Nach Monat
             </h2>
-            <div className="overflow-x-auto">
+            <div className="relative overflow-x-auto">
               <table className="w-full text-sm tabular-nums">
                 <thead>
                   <tr className="border-b border-[color:var(--color-border)] text-left">

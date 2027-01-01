@@ -105,7 +105,10 @@ und haben dieselben Bedeutungen. Neue Farben immer für beide festlegen und prü
 - Zuerst bei 390 px entwerfen, dann breiter. Ab 320 px läuft nichts seitlich über.
 - Auf der Startseite stehen die Bereiche vor der Datenqualität.
 - Schilder gehen über die volle Breite, die Erklärung steht unter dem Namen.
-- Auch bei doppelter Schriftgröße wird nichts abgeschnitten.
+- Auch bei doppelter Schriftgröße läuft nichts über und wird nichts abgeschnitten.
+  Was nebeneinander keinen Platz hat, rutscht darunter. Umbruchpunkte deshalb in
+  `rem`, nie in `px`; `e2e/grosse-schrift.spec.ts` prüft alle Seiten.
+- Texte aus den Daten nicht kürzen, wenn es den Rest nirgends zu lesen gibt.
 
 ## Was wir nicht machen
 

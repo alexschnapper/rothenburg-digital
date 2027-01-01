@@ -51,7 +51,7 @@ function ShopCard({ shop, status }: { shop: Shop; status: OpenStatus | null }) {
 
       <StatusBadge status={status} />
 
-      {shop.description && <p className="line-clamp-3 text-sm">{shop.description}</p>}
+      {shop.description && <p className="text-sm">{shop.description}</p>}
 
       {shop.hoursLines.length > 0 && (
         <div className="text-sm">
@@ -72,7 +72,7 @@ function ShopCard({ shop, status }: { shop: Shop; status: OpenStatus | null }) {
           Auf der Karte zeigen
         </ExternalLink>
         {shop.phone && (
-          <a href={`tel:${shop.phone.replace(/[^\d+]/g, "")}`} className="underline">
+          <a href={`tel:${shop.phone.replace(/[^\d+]/g, "")}`} className="min-w-0 underline">
             {shop.phone}
           </a>
         )}

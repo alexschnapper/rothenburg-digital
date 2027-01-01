@@ -11,6 +11,9 @@ const config: Config = {
     "./src/components/**/*.{ts,tsx}",
   ],
   theme: {
+    // Tailwind-Werte in rem statt px: Bei großer Schrift im Browser greift das
+    // schmale Layout (#192). Bei 16 px bleibt alles gleich.
+    screens: { sm: "40rem", md: "48rem", lg: "64rem", xl: "80rem", "2xl": "96rem" },
     // Ersetzt die Tailwind-Stufen bewusst: Es gibt nur diese Radien (#163).
     borderRadius: {
       none: "0",

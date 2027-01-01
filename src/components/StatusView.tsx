@@ -31,9 +31,9 @@ export default function StatusView({
   return (
     <div className="mx-auto flex min-h-screen max-w-2xl flex-col gap-6 px-4 py-8">
       <main id="main-content" className="flex flex-1 flex-col gap-6">
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <Logo />
-          <p className="font-display text-2xl font-bold">
+          <p className="min-w-0 flex-[1_1_9rem] font-display text-2xl font-bold">
             Rothenburg Digital
           </p>
         </div>
@@ -55,7 +55,7 @@ export default function StatusView({
         {children}
 
         <nav aria-label="Weiter">
-          <ul className="grid gap-2">
+          <ul className="grid grid-cols-1 gap-2">
             {/* Nicht „… und zum Chat": Auf Prod zeigt `/` die Teaser-Seite. */}
             {WAYS.map(({ href, label }) => (
               <li key={href}>
