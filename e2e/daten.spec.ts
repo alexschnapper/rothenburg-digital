@@ -148,7 +148,10 @@ test.describe("Charts und Export je Chart (#93)", () => {
 
         return [...svg.querySelectorAll("text")].map((text) => {
           const box = text.getBoundingClientRect();
-          const margin = 6;
+          // Browser runden die Buchstabenbreiten je nach System anders, das
+          // summiert sich bei langen Zeilen.
+          const tolerance = Math.max(5, Math.round(box.width * 0.02));
+          const margin = tolerance + 1;
           const left = Math.round(box.left - origin.left) - margin;
           const top = Math.round(box.top - origin.top);
           const width = Math.round(box.width) + 2 * margin;
@@ -160,6 +163,7 @@ test.describe("Charts und Export je Chart (#93)", () => {
           }
           return {
             text: text.textContent,
+            tolerance,
             // Abstand der äußersten Textpixel zum Rand des erwarteten Kastens
             gapLeft: columns.length ? Math.min(...columns) - margin : Infinity,
             gapRight: columns.length ? width - margin - 1 - Math.max(...columns) : Infinity,
@@ -168,9 +172,9 @@ test.describe("Charts und Export je Chart (#93)", () => {
       }, name);
 
       expect(labels.length).toBeGreaterThan(6);
-      for (const { text, gapLeft, gapRight } of labels) {
-        expect(Math.abs(gapLeft), `linker Rand von „${text}“`).toBeLessThanOrEqual(5);
-        expect(Math.abs(gapRight), `rechter Rand von „${text}“`).toBeLessThanOrEqual(5);
+      for (const { text, tolerance, gapLeft, gapRight } of labels) {
+        expect(Math.abs(gapLeft), `linker Rand von „${text}“`).toBeLessThanOrEqual(tolerance);
+        expect(Math.abs(gapRight), `rechter Rand von „${text}“`).toBeLessThanOrEqual(tolerance);
       }
     });
   }
