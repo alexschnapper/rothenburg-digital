@@ -6,6 +6,7 @@ import {
   chartSvg,
   esc,
   ringSegment,
+  splitLabels,
   spreadLabels,
   trafficCount,
   type ChartData,
@@ -118,5 +119,22 @@ describe("Hilfen", () => {
     const path = ringSegment(100, 100, 90, 50, 0, 360);
     expect(path).toMatch(/^M 100 10 A 90 90 0 1 1 /);
     expect(path).not.toContain("NaN");
+  });
+});
+
+describe("splitLabels (#193)", () => {
+  it("trennt Text und Formen, Lage in Pixeln der Exportdatei", () => {
+    const svg = chartSvg(
+      "ampel-heute",
+      { history: [], today: { rot: 2, gelb: 13, gruen: 3 }, date: "2026-12-28" },
+      { frame: true },
+    );
+    const { shapes, labels } = splitLabels(svg);
+    expect(shapes).not.toContain("<text");
+    expect(shapes).toContain("<path");
+    expect(labels).toContainEqual({ text: "Stand 28.12.2026", x: 32, y: 90, size: 24, bold: false, anchor: "start" });
+    // Mitte des Rings: Lage innerhalb der verschobenen Gruppe
+    expect(labels).toContainEqual({ text: "18", x: 272, y: 360, size: 52, bold: true, anchor: "middle" });
+    expect(labels).toHaveLength((svg.match(/<text/g) ?? []).length);
   });
 });

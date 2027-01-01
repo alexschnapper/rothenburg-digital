@@ -55,8 +55,9 @@ export type ChartOptions = {
  * `--color-fg` und `--font-sans` in public/design/tokens.css (#119); auf der
  * Seite greift die Webschrift, beim Export die Ersatzschrift.
  */
+export const CHART_FONT = "Atkinson Hyperlegible Next";
 const FONT = "'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif";
-const TEXT = "#1a1a1a";
+export const CHART_TEXT = "#1a1a1a";
 const GRID = "#a1a1aa";
 
 const LINE: Record<Severity, { color: string; dash: string; plural: string }> = {
@@ -299,7 +300,7 @@ export function chartSvg(name: ChartName, data: ChartData, options: ChartOptions
   const title = CHART_TITLE[name];
   const id = `chart-${name}`;
   const meta = `<title id="${id}-title">${esc(title)}</title><desc id="${id}-desc">${esc(desc)} Alle Werte stehen auch als Tabelle auf rothenburg.digital/daten.</desc>`;
-  const style = `font-family="${FONT}" font-size="12" fill="${TEXT}"`;
+  const style = `font-family="${FONT}" font-size="12" fill="${CHART_TEXT}"`;
 
   if (!options.frame) {
     return (
@@ -332,3 +333,37 @@ export const EXPORT_SIZE = {
   width: (BOX.width + 2 * FRAME_SIDE) * 2,
   height: (FRAME_TOP + BOX.height + FRAME_BOTTOM) * 2,
 };
+
+export type LabelAnchor = "start" | "middle" | "end";
+
+/** Ein Text der Exportdatei, in Pixeln; `y` ist die Grundlinie. */
+export type ChartLabel = { text: string; x: number; y: number; size: number; bold: boolean; anchor: LabelAnchor };
+
+const unesc = (text: string) =>
+  text.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+
+/**
+ * Trennt die Exportdatei (`frame: true`) in Formen und Texte (#193). Der
+ * PNG-Renderer hat für Text in einem eingebetteten SVG keine Schrift und lässt
+ * ihn weg; die Route legt ihn deshalb mit eigener Schrift darüber.
+ */
+export function splitLabels(svg: string): { shapes: string; labels: ChartLabel[] } {
+  const scale = EXPORT_SIZE.width / (BOX.width + 2 * FRAME_SIDE);
+  const groupStart = svg.indexOf("<g transform");
+  const groupEnd = svg.indexOf("</g>");
+  const labels: ChartLabel[] = [];
+  const shapes = svg.replace(/<text([^>]*)>([^<]*)<\/text>/g, (_match, attributes: string, text: string, offset: number) => {
+    const value = (name: string) => attributes.match(new RegExp(`(?:^|\\s)${name}="([^"]*)"`))?.[1];
+    const inChart = offset > groupStart && offset < groupEnd;
+    labels.push({
+      text: unesc(text),
+      x: (Number(value("x")) + (inChart ? FRAME_SIDE : 0)) * scale,
+      y: (Number(value("y")) + (inChart ? FRAME_TOP : 0)) * scale,
+      size: Number(value("font-size") ?? 12) * scale,
+      bold: value("font-weight") === "700",
+      anchor: (value("text-anchor") ?? "start") as LabelAnchor,
+    });
+    return "";
+  });
+  return { shapes, labels };
+}
